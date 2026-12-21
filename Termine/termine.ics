@@ -148,7 +148,7 @@ DTSTART;TZID=Europe/Vienna:20270605T100000
 DTEND;TZID=Europe/Vienna:20270605T120000
 SUMMARY:70 Jahre Landestrachtenverband
 LOCATION:Schnifis
-DESCRIPTION:Trachtenumzug zur Jubiläumsfeier des Landestrachtenverbands
+DESCRIPTION:Trachtenumzug zur Jubliäumsfeier des Landestrachtenverbands
 END:VEVENT
 BEGIN:VEVENT
 UID:2027_06_17_Sommerkonzert@trachtenkapelle-riezlern.at
