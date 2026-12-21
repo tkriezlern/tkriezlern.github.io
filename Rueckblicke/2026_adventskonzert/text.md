@@ -2,9 +2,8 @@
 titel: Adventskonzert 2026
 datum: 2026-11-29
 kategorie: Konzerte
+beschreibung: Adventskonzert mit der Trachtenkapelle Riezlern, der Chorgemeinschaft und dem Kinderchor Kleinwalsertal
 ---
-
-<center>Adventskonzert mit der Trachtenkapelle Riezlern, der Chorgemeinschaft und dem Kinderchor Kleinwalsertal</center>
 
 ![](bilder/ADV_00.jpg)
 
