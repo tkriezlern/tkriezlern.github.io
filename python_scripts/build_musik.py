@@ -67,7 +67,7 @@ def load_mappe(conn, nr_mappe):
             ms.TITEL AS titel,
             ma.Art AS art,
             komponist.Komponist AS komponist,
-            arrangeur.Komponist AS arrangeur,
+            arrangeur.Arrangeur AS arrangeur,
             CASE
                 WHEN ms.Ablage IS NULL THEN ''
                 ELSE CAST(CAST(ms.Ablage AS INTEGER) AS TEXT)
@@ -76,7 +76,7 @@ def load_mappe(conn, nr_mappe):
         LEFT JOIN tblMusikstücke AS ms ON mm.NrStück = ms.ID
         LEFT JOIN tblMusikart AS ma ON ms.Musikart = ma.ID
         LEFT JOIN tblKomponist AS komponist ON ms.Komponist = komponist.ID
-        LEFT JOIN tblKomponist AS arrangeur ON ms.Arrangeur = arrangeur.ID
+        LEFT JOIN tblArrangeur AS arrangeur ON ms.Arrangeur = arrangeur.ID
         WHERE mm.NrMappe = ?
         ORDER BY mm.PositionsNr;
     """
@@ -188,7 +188,8 @@ def render_page(mappen_data, generated_at):
   <title>Musikarchiv – Trachtenkapelle Riezlern</title>
   <meta name="description" content="Interne Übersicht aktueller Musikmappen der Trachtenkapelle Riezlern." />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
+  <link rel="icon" type="image/png" href="images/icon.png" />
+  <link rel="apple-touch-icon" href="images/favicon.png" />
 </head>
 <body>
 <div id="site-header"></div>
