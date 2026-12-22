@@ -5,3 +5,8 @@ kategorie: Konzerte
 tags: Jahreskonzert
 beschreibung: Unser Jahreskonzert 2026 unter dem Motto „Der große Traum“.
 ---
+
+## Konzertflyer
+
+![](bilder/flyer_vorderseite.jpg)
+![](bilder/flyer_rueckseite.jpg)

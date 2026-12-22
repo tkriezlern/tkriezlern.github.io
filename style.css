@@ -427,13 +427,16 @@ section > .kapellmeisterin-section { max-width: 100%; }
 
 .insta-embed-wrap {
   position: relative; z-index: 1;
-  max-width: 664px; margin: 0 auto 36px;
+  width: 100%; max-width: 664px; margin: 0 auto 36px;
+  container-type: inline-size;
   border-radius: 12px; overflow: hidden;
   background: rgba(255,255,255,0.03);
 }
 .insta-embed-wrap iframe {
-  border: none; width: 100%; display: block; 
-  aspect-ratio: 664 / 600;
+  border: none; width: 100%; display: block;
+  overflow: hidden;
+  height: 650px;
+  height: calc(66.67cqi + 220px);
 }
 .insta-consent {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -930,15 +933,16 @@ section > .kapellmeisterin-section { max-width: 100%; }
   text-align: center;
 }
 /* Auf breiten Bildschirmen fließt der Text um das erste Bild. Alle weiteren Bilder, mehrere
-   nebeneinander und ein Bild ganz am Ende behalten die volle Breite. */
+   nebeneinander, aufeinanderfolgende Bilder (z. B. Konzertflyer) und ein Bild ganz am Ende
+   behalten die volle Breite. */
 @media (min-width: 760px) {
   .rueckblick-figures { clear: both; }
-  .rueckblick-figures:first-of-type:not(:last-child):has(> figure:only-child) {
+  .rueckblick-figures:first-of-type:not(:last-child):has(> figure:only-child):not(:has(+ .rueckblick-figures)) {
     float: right;
     width: 46%;
     margin: 0.4em 0 1.2em 28px;
   }
-  .rueckblick-figures:first-of-type:has(> figure:only-child) + h2 { margin-top: 0; }
+  .rueckblick-figures:first-of-type:has(> figure:only-child):not(:has(+ .rueckblick-figures)) + h2 { margin-top: 0; }
 }
 .datelong { display: inline-block; }
 .dateshort { display: none; }
