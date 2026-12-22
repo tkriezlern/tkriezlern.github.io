@@ -166,3 +166,7 @@ python3 python_scripts/compress_bilder.py
 Das Skript verkleinert in `images/` und `Rueckblicke/` alle Bilder, die breiter als 1920 Pixel sind, und lässt alle anderen unverändert. Es kann also beliebig oft laufen. Die Dateien werden überschrieben, Originale daher vorher sichern.
 
 Bilder unter `Rueckblicke/` verkleinert GitHub nach dem Hochladen auch automatisch.
+
+## Vereins-Cloud (Nextcloud)
+
+Die Anleitung zur Einrichtung, Ordnerstruktur (`Vorstand`, `Notenarchiv`, `Medien`), Desktop-/Handy-Apps und Admin-Pflege steht in [`NEXTCLOUD.md`](NEXTCLOUD.md).
