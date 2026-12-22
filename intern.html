@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Mitgliederbereich – Trachtenkapelle Riezlern</title>
+  <meta name="description" content="Interner Mitgliederbereich der Trachtenkapelle Riezlern: Probenplan, Termin-Infos, Kalender-Abo und Abwesenheitsmeldungen." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+  <link rel="apple-touch-icon" href="images/favicon.png" />
+</head>
+<body>
+<div id="site-header"></div>
+<div style="height:var(--nav-height);"></div>
+
+<main class="intern-page" hidden>
+  <!-- DEMO-HINWEIS -->
+  <div class="intern-demo-banner" id="internDemoBanner" hidden>
+    <div class="intern-demo-banner-inner">
+      <span><strong>Vorschau-Modus:</strong> Läuft rein lokal im Browser (echte Termine aus dem Probenplan, keine Speicherung auf einem Server).</span>
+      <button type="button" class="intern-demo-reset" id="resetDemoBtn">Demo zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- LOGIN-ANSICHT -->
+  <section class="intern-login-section" id="loginView">
+    <div class="intern-login-card">
+      <div class="section-label">Interner Bereich</div>
+      <h1 class="intern-login-title">Mitglieder-Login</h1>
+      <p class="intern-login-sub">Melde dich passwortlos per einmaligem Anmeldecode (E-Mail) an. Dein Gerät bleibt danach automatisch angemeldet.</p>
+
+      <!-- Schritt 1: E-Mail -->
+      <form id="loginEmailForm" class="intern-form">
+        <div class="intern-field">
+          <label for="loginEmail">E-Mail-Adresse</label>
+          <input type="email" id="loginEmail" required autocomplete="email" placeholder="vorname@beispiel.at" />
+        </div>
+        <label class="intern-check">
+          <input type="checkbox" id="loginRemember" checked />
+          <span>Auf diesem Gerät angemeldet bleiben (90 Tage)</span>
+        </label>
+        <button type="submit" class="btn btn-green intern-btn-full">Anmeldecode per E-Mail senden</button>
+      </form>
+
+      <!-- Schritt 2: 6-stelliger Code -->
+      <form id="loginCodeForm" class="intern-form" hidden>
+        <div class="intern-info-box" id="loginCodeHint"></div>
+        <div class="intern-field">
+          <label for="loginCode">6-stelliger Anmeldecode</label>
+          <input type="text" id="loginCode" inputmode="numeric" pattern="[0-9\s]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="z. B. 482 917" required />
+        </div>
+        <button type="submit" class="btn btn-green intern-btn-full">Anmelden</button>
+        <button type="button" class="intern-text-btn" id="loginBackBtn">← Andere E-Mail-Adresse verwenden</button>
+      </form>
+
+      <div class="intern-alert intern-alert-error" id="loginError" hidden></div>
+
+      <!-- Hinweis auf Demo-Zugangsadressen (nur im Vorschau-Modus sichtbar) -->
+      <div class="intern-demo-box" id="demoAccountsHint" hidden>
+        <div class="intern-demo-box-title">Vorschau-Zugänge</div>
+        <p style="margin-bottom:0;">
+          <strong>Admin (Manuel Tiefenbacher):</strong> <code>manuel@trachtenkapelle-riezlern.at</code><br/>
+          <strong>Mitglied (Felix Fritz · Klarinetten):</strong> <code>felix@trachtenkapelle-riezlern.at</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EINGELOGGTER MITGLIEDERBEREICH -->
+  <section class="intern-app-section" id="appView" hidden>
+    <div class="intern-shell">
+      <header class="intern-topbar">
+        <div>
+          <div class="section-label">Mitgliederbereich</div>
+          <h1 class="intern-greeting" id="memberGreeting">Hallo!</h1>
+          <div class="intern-badge-row" id="memberBadges"></div>
+        </div>
+        <div class="intern-topbar-actions">
+          <a href="admin.html" class="btn btn-gold" id="adminLinkBtn" hidden>Admin-Bereich</a>
+          <button type="button" class="btn btn-outline-dark" id="cloudLinkBtn" hidden>Vereins-Cloud</button>
+          <button type="button" class="btn btn-outline-dark" id="logoutBtn">Abmelden</button>
+        </div>
+      </header>
+
+      <div class="intern-tabs" role="tablist" aria-label="Mitgliederbereich Navigation">
+        <button type="button" class="intern-tab active" role="tab" aria-selected="true" data-tab="plan">Probenplan &amp; Termine</button>
+        <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="abo">Kalender abonnieren</button>
+        <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="profil">Profil &amp; Push</button>
+      </div>
+
+      <!-- TAB 1: PROBENPLAN & TERMINE -->
+      <div class="intern-tab-panel" id="tab-plan">
+        <div class="intern-toolbar">
+          <div class="termine-filters" id="planFilters" style="margin-bottom:0;">
+            <button type="button" class="filter-btn active" data-filter="mine">Meine Termine</button>
+            <button type="button" class="filter-btn" data-filter="all">Alle Proben &amp; Termine</button>
+            <button type="button" class="filter-btn" data-filter="auftritt">Nur Auftritte</button>
+            <button type="button" class="filter-btn" data-filter="absent">Meine Abmeldungen</button>
+          </div>
+          <button type="button" class="btn btn-green intern-batch-btn" id="openBatchModalBtn">Zeitraum / Urlaub abmelden</button>
+        </div>
+
+        <div id="planToast" class="intern-toast" hidden></div>
+        <div id="planList" class="intern-event-list"></div>
+      </div>
+
+      <!-- TAB 2: PROBENPLAN ABONNIEREN -->
+      <div class="intern-tab-panel" id="tab-abo" hidden>
+        <p class="about-text" style="max-width:720px;margin-bottom:24px;">
+          Abonniere deinen persönlichen Proben- und Terminplan in Google Kalender, Apple Kalender oder Outlook. Änderungen sowie Treffpunkt, Kleidung und interne Hinweise erscheinen automatisch in deinem Kalender.
+        </p>
+
+        <div class="calendar-options">
+          <article class="calendar-option">
+            <div class="intern-pill intern-pill-green" style="margin-bottom:10px;">Empfohlen</div>
+            <h3>Mein persönlicher Plan</h3>
+            <p class="about-text">Enthält automatisch alle <strong>Tutti-Proben</strong>, deine eigenen <strong>Registerproben</strong> sowie alle <strong>Auftritte</strong>.</p>
+            <label for="icsUrlMine">Persönliche Abo-URL (bitte nicht weitergeben)</label>
+            <div class="intern-copy-row">
+              <input class="calendar-feed-url" id="icsUrlMine" type="text" readonly />
+              <button type="button" class="btn btn-green" data-copy-target="icsUrlMine">Kopieren</button>
+            </div>
+            <div class="intern-inline-actions">
+              <button type="button" class="btn btn-outline-dark" id="downloadIcsMineBtn">ICS-Datei herunterladen (Vorschau)</button>
+            </div>
+          </article>
+
+          <article class="calendar-option">
+            <div class="intern-pill" style="margin-bottom:10px;">Komplett</div>
+            <h3>Gesamter Proben- &amp; Terminplan</h3>
+            <p class="about-text">Enthält alle Registerproben sämtlicher Register, Tutti-Proben, interne Termine und alle Auftritte.</p>
+            <label for="icsUrlAll">Persönliche Abo-URL (Gesamtplan)</label>
+            <div class="intern-copy-row">
+              <input class="calendar-feed-url" id="icsUrlAll" type="text" readonly />
+              <button type="button" class="btn btn-green" data-copy-target="icsUrlAll">Kopieren</button>
+            </div>
+            <div class="intern-inline-actions">
+              <button type="button" class="btn btn-outline-dark" id="downloadIcsAllBtn">ICS-Datei herunterladen (Vorschau)</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="intern-card" style="margin-top:24px;">
+          <h3>Sicherheit deines Kalender-Links</h3>
+          <p class="about-text" style="margin-bottom:14px;">Falls dein persönlicher Abo-Link versehentlich weitergegeben wurde, kannst du ihn hier sofort sperren und einen neuen Link erzeugen.</p>
+          <button type="button" class="btn btn-outline-dark" id="rotateTokenBtn">Neuen persönlichen Link erzeugen</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: PROFIL & BENACHRICHTIGUNGEN -->
+      <div class="intern-tab-panel" id="tab-profil" hidden>
+        <div class="intern-profile-grid">
+          <article class="intern-card">
+            <h3>Meine Daten</h3>
+            <dl class="intern-dl" id="profileDetails"></dl>
+          </article>
+
+          <article class="intern-card">
+            <h3>App &amp; Push-Benachrichtigungen (PWA)</h3>
+            <p class="about-text" style="margin-bottom:14px;">
+              Erhalte Abmeldungen aus deinem Register oder wichtige Proben-Infos direkt als kostenlose Push-Nachricht auf dein Smartphone – ganz ohne App Store.
+            </p>
+            <label class="intern-check" style="margin-bottom:14px;">
+              <input type="checkbox" id="profilePushToggle" />
+              <span><strong>Push-Benachrichtigungen auf diesem Gerät aktivieren</strong></span>
+            </label>
+            <div class="intern-info-box">
+              <strong>Tipp fürs Handy:</strong> Auf dem iPhone im Safari-Menü auf <em>Teilen → Zum Home-Bildschirm</em> tippen, auf Android in Chrome auf <em>Zum Startbildschirm hinzufügen</em>.
+            </div>
+          </article>
+
+          <article class="intern-card" id="profileWhatsappCard" hidden>
+            <h3>WhatsApp-Benachrichtigungen (optional)</h3>
+            <p class="about-text" style="margin-bottom:14px;">
+              Für ausgewählte Funktionen (z. B. Dirigent, Obfrau, Registerführer) können Benachrichtigungen zusätzlich per WhatsApp zugestellt werden. Die Angabe ist freiwillig und jederzeit widerrufbar.
+            </p>
+            <form id="profileForm" class="intern-form">
+              <div class="intern-field">
+                <label for="profilePhone">Mobilnummer (optional, z. B. +43 664 …)</label>
+                <input type="tel" id="profilePhone" placeholder="+43 664 1234567" />
+              </div>
+              <label class="intern-check">
+                <input type="checkbox" id="profileWaOptIn" />
+                <span>Ich stimme zu, Vereins-Benachrichtigungen per WhatsApp zu erhalten (DSGVO-Einwilligung).</span>
+              </label>
+              <button type="submit" class="btn btn-green">Einstellungen speichern</button>
+              <span class="intern-save-msg" id="profileSaveMsg" hidden>Gespeichert ✓</span>
+            </form>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: TERMIN-DETAILS -->
+<div class="intern-modal-backdrop" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="detailModal" aria-label="Schließen">&times;</button>
+    <div id="detailModalBody"></div>
+  </div>
+</div>
+
+<!-- MODAL: ABWESENHEIT MELDEN -->
+<div class="intern-modal-backdrop" id="absenceModal" hidden role="dialog" aria-modal="true" aria-labelledby="absenceModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="absenceModal" aria-label="Schließen">&times;</button>
+    <div class="section-label">Direktmeldung (keine Genehmigung nötig)</div>
+    <h2 id="absenceModalTitle" class="intern-modal-title">Abwesenheit melden</h2>
+    <p class="intern-modal-sub" id="absenceModalEventInfo"></p>
+
+    <form id="absenceForm" class="intern-form">
+      <input type="hidden" id="absenceEventId" />
+
+      <div class="intern-field">
+        <label>Art der Meldung</label>
+        <div class="intern-radio-row">
+          <label class="intern-radio-pill">
+            <input type="radio" name="absenceStatus" value="absent" checked />
+            <span>Fehle ganz</span>
+          </label>
+          <label class="intern-radio-pill">
+            <input type="radio" name="absenceStatus" value="partial" />
+            <span>Komme später / gehe früher</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="intern-field" id="absenceTimeWrap" hidden>
+        <label for="absenceTimeNote">Zeit-Hinweis</label>
+        <input type="text" id="absenceTimeNote" placeholder="z. B. komme ca. 20:30 Uhr / muss um 21:15 gehen" />
+      </div>
+
+      <div class="intern-field">
+        <label>Grund</label>
+        <div class="intern-reason-grid" id="absenceReasonGrid"></div>
+      </div>
+
+      <div class="intern-field">
+        <label for="absenceComment">Optionaler Hinweis (nur für Dirigent / Vorstand / Registerführer sichtbar)</label>
+        <textarea id="absenceComment" rows="2" placeholder="z. B. Aushilfe ist bereits organisiert"></textarea>
+      </div>
+
+      <div class="intern-recipients-preview" id="absenceRecipientsPreview"></div>
+
+      <div class="intern-modal-actions">
+        <button type="submit" class="btn btn-green">Abmeldung jetzt senden</button>
+        <button type="button" class="btn btn-danger-outline" id="cancelAbsenceBtn" hidden>Abmeldung zurückziehen</button>
+        <button type="button" class="btn btn-outline-dark" data-close-modal="absenceModal">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: ZEITRAUM-ABMELDUNG -->
+<div class="intern-modal-backdrop" id="batchModal" hidden role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="batchModal" aria-label="Schließen">&times;</button>
+    <div class="section-label">Sammelmeldung</div>
+    <h2 id="batchModalTitle" class="intern-modal-title">Zeitraum / Urlaub abmelden</h2>
+    <p class="intern-modal-sub">Wähle einen Zeitraum – es wird eine gebündelte Benachrichtigung statt vieler Einzelnachrichten verschickt.</p>
+
+    <form id="batchForm" class="intern-form">
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="batchFrom">Von</label>
+          <input type="date" id="batchFrom" required />
+        </div>
+        <div class="intern-field">
+          <label for="batchTo">Bis</label>
+          <input type="date" id="batchTo" required />
+        </div>
+      </div>
+
+      <div class="intern-field">
+        <label>Betroffene Termine</label>
+        <div id="batchEventChecks" class="intern-batch-list"></div>
+      </div>
+
+      <div class="intern-field">
+        <label for="batchReason">Grund</label>
+        <select id="batchReason"></select>
+      </div>
+
+      <div class="intern-field">
+        <label for="batchComment">Hinweis (optional)</label>
+        <input type="text" id="batchComment" placeholder="z. B. Familienurlaub" />
+      </div>
+
+      <div class="intern-modal-actions">
+        <button type="submit" class="btn btn-green" id="batchSubmitBtn">Ausgewählte Termine abmelden</button>
+        <button type="button" class="btn btn-outline-dark" data-close-modal="batchModal">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/intern-gate.js"></script>
+<script type="module" src="js/intern.js"></script>
+</body>
+</html>
