@@ -3,11 +3,12 @@
   "datum": "2020-03-21",
   "kategorie": "Konzerte",
   "tags": [
-    "Gedenken"
+    "Gedenken",
+    "Jahreskonzert"
   ],
   "status": "abgesagt",
   "beschreibung": "Aufgrund der Corona Pandemie musste das Konzert abgesagt werden.",
   "detailbild": "cover.jpg",
-  "inhalt": "",
+  "inhalt": "<h2>Konzertflyer</h2>\n<div class=\"rueckblick-figures\"><figure><img src=\"Rueckblicke/2020_75_jahre_frieden/bilder/flyer_aussen.jpg\" alt=\"\" loading=\"lazy\" /></figure></div>\n<div class=\"rueckblick-figures\"><figure><img src=\"Rueckblicke/2020_75_jahre_frieden/bilder/flyer_innen.jpg\" alt=\"\" loading=\"lazy\" /></figure></div>",
   "albums": []
 }

@@ -13,6 +13,7 @@ const HEADER_HTML = `<nav>
     <li><a href="termine.html">Termine</a></li>
     <li><a href="rueckblicke.html">Rückblicke</a></li>
     <li><a href="index.html#instagram">Instagram</a></li>
+    <li><a href="intern.html">Intern</a></li>
     <li><a href="kontakt.html" class="nav-btn">Kontakt</a></li>
   </ul>
   <button class="nav-hamburger" id="hamburger" aria-label="Menü öffnen" aria-expanded="false">
@@ -26,6 +27,7 @@ const HEADER_HTML = `<nav>
   <a href="termine.html">Termine</a>
   <a href="rueckblicke.html">Rückblicke</a>
   <a href="index.html#instagram">Instagram</a>
+  <a href="intern.html">Intern (Mitglieder)</a>
   <a href="kontakt.html" class="m-btn">Kontakt</a>
 </div>
 
@@ -64,7 +66,7 @@ const FOOTER_HTML = `<footer>
   </div>
   <div class="footer-bottom">
     <span>© 2026 Trachtenkapelle Riezlern · Riezlern, Kleinwalsertal</span>
-    <span><a href="musik.html">Musikarchiv</a> · <a href="kontakt.html">Kontakt</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a> · <button type="button" class="footer-consent-btn" id="openCookieSettings">Cookie-Einstellungen</button></span>
+    <span><a href="intern.html">Mitgliederbereich</a> · <a href="musik.html">Musikarchiv</a> · <a href="kontakt.html">Kontakt</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a> · <button type="button" class="footer-consent-btn" id="openCookieSettings">Cookie-Einstellungen</button></span>
   </div>
 </footer>`;
 
@@ -104,7 +106,9 @@ function initActiveNav() {
   const rueckblickePages = ['rueckblick.html'];
   const navPage = page === 'geschichte.html'
     ? 'verein.html'
-    : rueckblickePages.includes(page) ? 'rueckblicke.html' : page;
+    : page === 'admin.html'
+      ? 'intern.html'
+      : rueckblickePages.includes(page) ? 'rueckblicke.html' : page;
 
   document.querySelectorAll('.nav-links a, .mobile-menu a').forEach(a => {
     const href = a.getAttribute('href') || '';

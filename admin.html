@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin-Bereich – Trachtenkapelle Riezlern</title>
+  <meta name="description" content="Admin-Verwaltung der Trachtenkapelle Riezlern: Anwesenheitsübersicht, Benachrichtigungsregeln, Termine und Mitglieder." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
+  <link rel="apple-touch-icon" href="images/favicon.png" />
+</head>
+<body>
+<div id="site-header"></div>
+<div style="height:var(--nav-height);"></div>
+
+<main class="intern-page" hidden>
+  <div class="intern-demo-banner" id="adminDemoBanner" hidden>
+    <div class="intern-demo-banner-inner">
+      <span><strong>Vorschau-Modus (Admin):</strong> Alle Änderungen bleiben nur in dieser Browser-Sitzung (keine Speicherung auf einem Server).</span>
+      <button type="button" class="intern-demo-reset" id="adminResetDemoBtn">Demo zurücksetzen</button>
+    </div>
+  </div>
+
+  <!-- KEIN ADMIN-ZUGRIFF -->
+  <section class="intern-login-section" id="adminDeniedView" hidden>
+    <div class="intern-login-card" style="text-align:center;">
+      <div class="section-label">Geschützter Bereich</div>
+      <h1 class="intern-login-title">Admin-Zugang erforderlich</h1>
+      <p class="intern-login-sub">Dieser Bereich ist nur für Administratoren (Vorstand, Kapellmeisterin, Webmaster) zugänglich.</p>
+      <div class="intern-demo-actions" style="justify-content:center;">
+        <a href="intern.html" class="btn btn-green">Zum Mitglieder-Login</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN-DASHBOARD -->
+  <section class="intern-app-section" id="adminAppView" hidden>
+    <div class="intern-shell">
+      <header class="intern-topbar">
+        <div>
+          <div class="section-label">Verwaltung</div>
+          <h1 class="intern-greeting">Admin-Bereich</h1>
+          <div class="intern-badge-row" id="adminUserInfo"></div>
+        </div>
+        <div class="intern-topbar-actions">
+          <a href="intern.html" class="btn btn-outline-dark">← Mitgliederansicht</a>
+          <button type="button" class="btn btn-outline-dark" id="adminLogoutBtn">Abmelden</button>
+        </div>
+      </header>
+
+      <div class="intern-tabs" role="tablist" aria-label="Admin Navigation">
+        <button type="button" class="intern-tab active" role="tab" aria-selected="true" data-tab="absences">Ausfall-Übersicht</button>
+        <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="rules">Benachrichtigungsregeln</button>
+        <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="events">Termine &amp; Infos</button>
+        <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="members">Mitglieder &amp; Cloud</button>
+      </div>
+
+      <div id="adminToast" class="intern-toast" hidden></div>
+
+      <!-- TAB 1: AUSFALL-ÜBERSICHT -->
+      <div class="intern-tab-panel" id="tab-absences">
+        <div class="intern-toolbar">
+          <div class="intern-field" style="flex:1;min-width:260px;margin:0;">
+            <label for="absenceEventSelect">Termin auswählen</label>
+            <select id="absenceEventSelect"></select>
+          </div>
+          <button type="button" class="btn btn-outline-dark" id="exportCsvBtn">Probenstatistik (CSV) exportieren</button>
+        </div>
+
+        <div class="intern-register-matrix" id="registerMatrix"></div>
+
+        <div class="intern-card" style="margin-top:20px;">
+          <h3 id="absenceListHeading">Abmeldungen für diesen Termin</h3>
+          <div class="intern-table-wrap" id="absenceTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: BENACHRICHTIGUNGSREGELN -->
+      <div class="intern-tab-panel" id="tab-rules" hidden>
+        <div class="intern-toolbar">
+          <div>
+            <h2 class="intern-subhead">Wer soll bei Abmeldungen informiert werden?</h2>
+            <p class="intern-muted">Kombiniere Rollen (z. B. Dirigent, Obfrau), dynamische Register-Empfänger und Kanäle (Push, E-Mail, WhatsApp).</p>
+          </div>
+          <button type="button" class="btn btn-green" id="newRuleBtn">+ Neue Regel</button>
+        </div>
+
+        <div class="intern-rule-list" id="rulesList"></div>
+
+        <div class="intern-card" style="margin-top:28px;">
+          <h3>Versandprotokoll (Live aus dieser Demo-Sitzung)</h3>
+          <p class="intern-muted" style="margin-bottom:12px;">Melde dich in der <a href="intern.html">Mitgliederansicht</a> bei einem Termin ab, um hier sofort die ausgelösten Benachrichtigungen zu sehen.</p>
+          <div class="intern-table-wrap" id="logsTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TERMINE & INTERNE INFOS -->
+      <div class="intern-tab-panel" id="tab-events" hidden>
+        <div class="intern-toolbar">
+          <div>
+            <h2 class="intern-subhead">Hybrid-Terminpflege (Google Sheet + Admin-UI)</h2>
+            <p class="intern-muted" id="sheetSyncInfo">Letzter Abgleich: –</p>
+          </div>
+          <div class="intern-inline-actions" style="margin-top:0;">
+            <button type="button" class="btn btn-outline-dark" id="syncSheetBtn">Google Sheet synchronisieren</button>
+            <button type="button" class="btn btn-green" id="newEventBtn">+ Neuer Termin</button>
+          </div>
+        </div>
+
+        <div class="intern-event-list" id="adminEventsList"></div>
+      </div>
+
+      <!-- TAB 4: MITGLIEDER & CLOUD -->
+      <div class="intern-tab-panel" id="tab-members" hidden>
+        <div class="intern-toolbar">
+          <div>
+            <h2 class="intern-subhead">Mitglieder, Register, Rollen &amp; Cloud</h2>
+            <p class="intern-muted">Zentrale Benutzerverwaltung: Der Schalter „Cloud-Zugriff“ (sowie die Position „Social Media“) steuert den automatischen Login in die Vereins-Cloud.</p>
+          </div>
+          <button type="button" class="btn btn-green" id="newMemberBtn">+ Mitglied anlegen</button>
+        </div>
+
+        <div class="intern-card">
+          <div class="intern-table-wrap" id="membersTableWrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: REGEL BEARBEITEN -->
+<div class="intern-modal-backdrop" id="ruleModal" hidden role="dialog" aria-modal="true" aria-labelledby="ruleModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="ruleModal" aria-label="Schließen">&times;</button>
+    <div class="section-label">Benachrichtigungsregel</div>
+    <h2 id="ruleModalTitle" class="intern-modal-title">Regel bearbeiten</h2>
+    <form id="ruleForm" class="intern-form">
+      <input type="hidden" id="ruleId" />
+      <div class="intern-field">
+        <label for="ruleName">Bezeichnung</label>
+        <input type="text" id="ruleName" required placeholder="z. B. Auftritte → Obfrau &amp; Dirigent" />
+      </div>
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="ruleScope">Gilt für</label>
+          <select id="ruleScope">
+            <option value="all">Alle Termine</option>
+            <option value="probe">Nur Proben</option>
+            <option value="auftritt">Nur Auftritte</option>
+            <option value="intern">Nur interne Termine</option>
+          </select>
+        </div>
+        <div class="intern-field">
+          <label for="ruleMode">Zustellung</label>
+          <select id="ruleMode">
+            <option value="instant">Sofort bei Abmeldung</option>
+            <option value="digest">Sammel-Übersicht vor Probe</option>
+          </select>
+        </div>
+      </div>
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="ruleRecipientType">Empfänger-Typ</label>
+          <select id="ruleRecipientType">
+            <option value="tag">Funktion / Rolle (z. B. Dirigent, Obfrau)</option>
+            <option value="register_leaders">Registerführer (des Mitglieds)</option>
+            <option value="register_peers">Alle Registerkollegen (des Mitglieds)</option>
+            <option value="member">Bestimmte Einzelperson</option>
+          </select>
+        </div>
+        <div class="intern-field" id="ruleRecipientValueWrap">
+          <label for="ruleRecipientValue">Empfänger-Auswahl</label>
+          <select id="ruleRecipientValue"></select>
+        </div>
+      </div>
+      <div class="intern-field">
+        <label>Benachrichtigungskanäle</label>
+        <div class="intern-check-row">
+          <label class="intern-check"><input type="checkbox" id="rulePush" checked /><span>Push (PWA, 0 €)</span></label>
+          <label class="intern-check"><input type="checkbox" id="ruleEmail" checked /><span>E-Mail</span></label>
+          <label class="intern-check"><input type="checkbox" id="ruleWhatsapp" /><span>WhatsApp (API)</span></label>
+        </div>
+      </div>
+      <label class="intern-check">
+        <input type="checkbox" id="ruleActive" checked />
+        <span>Regel aktiv</span>
+      </label>
+      <div class="intern-modal-actions">
+        <button type="submit" class="btn btn-green">Regel speichern</button>
+        <button type="button" class="btn btn-outline-dark" data-close-modal="ruleModal">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: TERMIN BEARBEITEN -->
+<div class="intern-modal-backdrop" id="eventModal" hidden role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="eventModal" aria-label="Schließen">&times;</button>
+    <div class="section-label">Termin &amp; interne Infos</div>
+    <h2 id="eventModalTitle" class="intern-modal-title">Termin bearbeiten</h2>
+    <form id="eventForm" class="intern-form">
+      <input type="hidden" id="evId" />
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="evTitle">Titel</label>
+          <input type="text" id="evTitle" required placeholder="z. B. Tutti / Jahreskonzert" />
+        </div>
+        <div class="intern-field">
+          <label for="evType">Typ</label>
+          <select id="evType">
+            <option value="probe">Probe</option>
+            <option value="auftritt">Auftritt</option>
+            <option value="intern">Intern (z. B. Hauptversammlung)</option>
+          </select>
+        </div>
+      </div>
+      <div class="intern-grid-3">
+        <div class="intern-field">
+          <label for="evDate">Datum</label>
+          <input type="date" id="evDate" required />
+        </div>
+        <div class="intern-field">
+          <label for="evStart">Beginn</label>
+          <input type="time" id="evStart" required />
+        </div>
+        <div class="intern-field">
+          <label for="evEnd">Ende</label>
+          <input type="time" id="evEnd" />
+        </div>
+      </div>
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="evLocation">Ort</label>
+          <input type="text" id="evLocation" placeholder="Walserhaus / Gemeindeplatz" />
+        </div>
+        <div class="intern-field">
+          <label for="evMeeting">Treffpunkt / Einspielen (intern)</label>
+          <input type="time" id="evMeeting" />
+        </div>
+      </div>
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="evDress">Kleidung / Tracht (intern)</label>
+          <input type="text" id="evDress" placeholder="z. B. Große Tracht inkl. Hut" />
+        </div>
+        <div class="intern-field">
+          <label for="evMusic">Noten / Mappen (intern)</label>
+          <input type="text" id="evMusic" placeholder="z. B. Marschbuch &amp; Konzertmappe" />
+        </div>
+      </div>
+      <div class="intern-field">
+        <label for="evNotes">Interne Hinweise (nur für Mitglieder sichtbar)</label>
+        <textarea id="evNotes" rows="2" placeholder="Ablauf, Aufbauzeit, Busabfahrt …"></textarea>
+      </div>
+      <div class="intern-field">
+        <label>Zielgruppe / Register</label>
+        <label class="intern-check" style="margin-bottom:8px;">
+          <input type="checkbox" id="evAllRegisters" checked />
+          <span>Alle Register (Tutti / Gesamtverein)</span>
+        </label>
+        <div class="intern-check-grid" id="evRegistersGrid" hidden></div>
+      </div>
+      <label class="intern-check">
+        <input type="checkbox" id="evCancelled" />
+        <span>Termin als abgesagt markieren</span>
+      </label>
+      <div class="intern-modal-actions">
+        <button type="submit" class="btn btn-green">Termin speichern</button>
+        <button type="button" class="btn btn-danger-outline" id="deleteEventBtn" hidden>Löschen</button>
+        <button type="button" class="btn btn-outline-dark" data-close-modal="eventModal">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: MITGLIED BEARBEITEN -->
+<div class="intern-modal-backdrop" id="memberModal" hidden role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+  <div class="intern-modal">
+    <button type="button" class="intern-modal-close" data-close-modal="memberModal" aria-label="Schließen">&times;</button>
+    <div class="section-label">Mitgliederverwaltung</div>
+    <h2 id="memberModalTitle" class="intern-modal-title">Mitglied bearbeiten</h2>
+    <form id="memberForm" class="intern-form">
+      <input type="hidden" id="memId" />
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="memFirst">Vorname</label>
+          <input type="text" id="memFirst" required />
+        </div>
+        <div class="intern-field">
+          <label for="memLast">Nachname</label>
+          <input type="text" id="memLast" required />
+        </div>
+      </div>
+      <div class="intern-grid-2">
+        <div class="intern-field">
+          <label for="memEmail">E-Mail-Adresse (Login)</label>
+          <input type="email" id="memEmail" required />
+        </div>
+        <div class="intern-field">
+          <label for="memRole">Systemrolle</label>
+          <select id="memRole">
+            <option value="member">Mitglied</option>
+            <option value="leader">Registerführer</option>
+            <option value="admin">Administrator</option>
+          </select>
+        </div>
+      </div>
+      <div class="intern-field">
+        <label>Register (Mehrfachauswahl + optional Registerführer ★)</label>
+        <div id="memRegistersList" class="intern-mem-reg-list"></div>
+      </div>
+      <div class="intern-field">
+        <label>Funktions-Tags (für Benachrichtigungsregeln)</label>
+        <div id="memTagsGrid" class="intern-check-grid"></div>
+      </div>
+      <div class="intern-check-row">
+        <label class="intern-check"><input type="checkbox" id="memCloudAccess" /><span>Cloud-Zugriff (Vereins-Cloud)</span></label>
+        <label class="intern-check"><input type="checkbox" id="memActive" checked /><span>Konto aktiv</span></label>
+      </div>
+      <div class="intern-modal-actions">
+        <button type="submit" class="btn btn-green">Mitglied speichern</button>
+        <button type="button" class="btn btn-outline-dark" data-close-modal="memberModal">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script type="module" src="js/layout.js"></script>
+<script type="module" src="js/intern-gate.js"></script>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

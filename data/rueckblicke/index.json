@@ -36,7 +36,7 @@
       ],
       "beschreibung": "Unser Jahreskonzert 2026 unter dem Motto „Der große Traum“.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2026_ehrung",
@@ -73,7 +73,7 @@
       ],
       "beschreibung": "Fantasie Jahreskonzert 2025.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2024_jahreskonzert_momentaufnahmen",
@@ -85,7 +85,17 @@
       ],
       "beschreibung": "Momentaufnahmen an unserem Jahreskonzert 2024.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
+    },
+    {
+      "ordner": "2023_sommernachtskonzert",
+      "titel": "Sommernachtskonzert 2023",
+      "datum": "2023-06-17",
+      "kategorie": "Konzerte",
+      "tags": [],
+      "beschreibung": "Open-Air-Sommernachtskonzert der Trachtenkapelle Riezlern am 17. Juni 2023 im Kurpark Riezlern.",
+      "cover": "cover.jpg",
+      "bilder": 2
     },
     {
       "ordner": "2023_fotoshooting_kanzelwand",
@@ -136,12 +146,13 @@
       "datum": "2020-03-21",
       "kategorie": "Konzerte",
       "tags": [
-        "Gedenken"
+        "Gedenken",
+        "Jahreskonzert"
       ],
       "status": "abgesagt",
       "beschreibung": "Aufgrund der Corona Pandemie musste das Konzert abgesagt werden.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2020_sommerkonzerte",
@@ -160,10 +171,12 @@
       "titel": "Die 4 Elemente",
       "datum": "2019-06-15",
       "kategorie": "Konzerte",
-      "tags": [],
+      "tags": [
+        "Jahreskonzert"
+      ],
       "beschreibung": "Ein Konzertprogramm rund um die vier Elemente.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2019_kinderkonzert",
@@ -182,10 +195,12 @@
       "titel": "konTAKTaufnahme",
       "datum": "2018-05-05",
       "kategorie": "Konzerte",
-      "tags": [],
+      "tags": [
+        "Jahreskonzert"
+      ],
       "beschreibung": "Ein Konzertabend unter dem Motto „konTAKTaufnahme“.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2018_alphornfestival",
@@ -204,10 +219,12 @@
       "titel": "Let's Dance",
       "datum": "2017-06-10",
       "kategorie": "Konzerte",
-      "tags": [],
+      "tags": [
+        "Jahreskonzert"
+      ],
       "beschreibung": "Ein Konzertabend mit tänzerischem Schwung.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 2
     },
     {
       "ordner": "2016_euregio",
@@ -231,6 +248,18 @@
       "beschreibung": "Vier Tage Bezirksmusikfest in Bildern.",
       "cover": "cover.jpg",
       "bilder": 474
+    },
+    {
+      "ordner": "2015_traum_vom_fliegen",
+      "titel": "Jahreskonzert 2015 – Der Traum vom Fliegen",
+      "datum": "2015-05-02",
+      "kategorie": "Konzerte",
+      "tags": [
+        "Jahreskonzert"
+      ],
+      "beschreibung": "Jahreskonzert der Trachtenkapelle Riezlern am 2. Mai 2015 unter dem Motto „Der Traum vom Fliegen“ im Walserhaus Hirschegg.",
+      "cover": "cover.jpg",
+      "bilder": 2
     },
     {
       "ordner": "2015_fotoshooting_eberlehof",

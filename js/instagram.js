@@ -60,10 +60,32 @@ function initInstagramEmbed() {
       iframe.title = 'Instagram @trachtenkapelle_riezlern';
       iframe.loading = 'lazy';
       iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.setAttribute('scrolling', 'no');
+      iframe.style.overflow = 'hidden';
       wrap.replaceChildren(iframe);
     }
     updateStatusBar(mode);
   }
+
+  // Instagram-Embeds melden ihre exakte Inhaltshöhe per postMessage („MEASURE“).
+  window.addEventListener('message', (event) => {
+    if (event.origin !== 'https://www.instagram.com') return;
+    const iframe = wrap.querySelector('iframe');
+    if (!iframe) return;
+
+    let payload = event.data;
+    if (typeof payload === 'string') {
+      try {
+        payload = JSON.parse(payload);
+      } catch {
+        return;
+      }
+    }
+    const height = Number(payload?.details?.height);
+    if (payload?.type === 'MEASURE' && Number.isFinite(height) && height >= 300 && height <= 1400) {
+      iframe.style.height = `${Math.ceil(height)}px`;
+    }
+  });
 
   function mountConsentCard() {
     if (consentTemplate) {

@@ -16,3 +16,9 @@ Das Repertoire des Abends ist so vielfältig wie das Leben selbst: Mit „Hänse
 Wir sind gespannt auch auf die Zusammenarbeit mit dem Karl-Max-Kessler Archiv als „fotografisches Gedächtnis“ der Entwicklung des Kleinwalsertals in der ersten Hälfte des vergangenen Jahrhunderts. Die (Moment)Aufnahmen aus dem Archiv werden unser und Euer Konzerterlebnis bereichern.
 
 Mit über 40 Musikantinnen und Musikanten unter der Leitung von Katrin Berchtold freuen wir uns über ein großes Publikum und ein Konzerterlebnis, das als Momentaufnahme zur Erinnerung wird.
+
+## Konzertflyer
+
+![](bilder/flyer_aussen.jpg)
+
+![](bilder/flyer_innen.jpg)
