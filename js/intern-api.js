@@ -7,8 +7,8 @@ export const API_CONFIG = {
   baseUrl: 'https://api.trachtenkapelle-riezlern.at',
   // Vorübergehend direkte Hetzner-Storage-Share-Adresse; ab Domain-Umzug:
   // cloud.trachtenkapelle-riezlern.at & media.trachtenkapelle-riezlern.at
-  cloudUrl: 'https://nx116286.your-storageshare.de',
-  mediaCloudUrl: 'https://nx116286.your-storageshare.de',
+  cloudUrl: 'https://nx117485.your-storageshare.de',
+  mediaCloudUrl: 'https://nx117485.your-storageshare.de',
 };
 
 export const ROLE_LABELS = {
