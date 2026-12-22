@@ -634,12 +634,11 @@ function initAppHandlers() {
     setTimeout(() => { msg.hidden = true; }, 2000);
   });
 
-  // Cloud SSO Button (Phase 2/3 Platzhalter)
+  // Vereins-Cloud / Medien-Cloud direkt in neuem Tab öffnen
   document.getElementById('cloudLinkBtn')?.addEventListener('click', () => {
     const scope = getMemberCloudScope(_me);
     const targetUrl = scope === 'media' ? API_CONFIG.mediaCloudUrl : API_CONFIG.cloudUrl;
-    const label = scope === 'media' ? 'Medien-Cloud (Social Media)' : 'Vereins-Cloud';
-    showToast(`<strong>${label} (Phase 2):</strong> Nach Einrichtung von Nextcloud unter <code>${escapeHtml(targetUrl)}</code> öffnet dieser Button die Cloud per Single Sign-On – ohne zusätzliches Passwort.`);
+    window.open(targetUrl, '_blank', 'noopener');
   });
 
   // Logout & Demo Reset

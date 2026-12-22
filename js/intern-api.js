@@ -5,8 +5,10 @@
 export const API_CONFIG = {
   mode: 'demo', // 'demo' | 'live'
   baseUrl: 'https://api.trachtenkapelle-riezlern.at',
-  cloudUrl: 'https://cloud.trachtenkapelle-riezlern.at',
-  mediaCloudUrl: 'https://media.trachtenkapelle-riezlern.at',
+  // Vorübergehend direkte Hetzner-Storage-Share-Adresse; ab Domain-Umzug:
+  // cloud.trachtenkapelle-riezlern.at & media.trachtenkapelle-riezlern.at
+  cloudUrl: 'https://nx116286.your-storageshare.de',
+  mediaCloudUrl: 'https://nx116286.your-storageshare.de',
 };
 
 export const ROLE_LABELS = {
