@@ -1,9 +1,11 @@
 // Kopfzeile, Fußzeile und Menü. Wird auf jeder Seite geladen.
 // Menüpunkte und Fußzeile hier ändern, dann gelten sie überall.
 
+import { initConsentBanner, openConsentBanner } from './consent.js';
+
 const HEADER_HTML = `<nav>
   <a class="nav-logo" href="index.html" aria-label="Trachtenkapelle Riezlern – Startseite">
-    <img src="images/logo.png" alt="Trachtenkapelle Riezlern" class="nav-logo-img" />
+    <img src="images/logo-gold.svg" alt="Trachtenkapelle Riezlern" class="nav-logo-img" />
   </a>
   <ul class="nav-links">
     <li><a href="index.html">Startseite</a></li>
@@ -62,7 +64,7 @@ const FOOTER_HTML = `<footer>
   </div>
   <div class="footer-bottom">
     <span>© 2026 Trachtenkapelle Riezlern · Riezlern, Kleinwalsertal</span>
-    <span><a href="musik.html">Musikarchiv</a> · <a href="kontakt.html">Kontakt</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a></span>
+    <span><a href="musik.html">Musikarchiv</a> · <a href="kontakt.html">Kontakt</a> · <a href="impressum.html">Impressum &amp; Datenschutz</a> · <button type="button" class="footer-consent-btn" id="openCookieSettings">Cookie-Einstellungen</button></span>
   </div>
 </footer>`;
 
@@ -71,6 +73,11 @@ function injectHeaderFooter() {
   const footerEl = document.getElementById('site-footer');
   if (headerEl) headerEl.outerHTML = HEADER_HTML;
   if (footerEl) footerEl.outerHTML = FOOTER_HTML;
+
+  const cookieBtn = document.getElementById('openCookieSettings');
+  if (cookieBtn) {
+    cookieBtn.addEventListener('click', () => openConsentBanner());
+  }
 }
 
 function initHamburger() {
@@ -129,3 +136,4 @@ injectHeaderFooter();
 initHamburger();
 initActiveNav();
 initBirthdayPill();
+initConsentBanner();

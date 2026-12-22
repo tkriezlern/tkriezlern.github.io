@@ -2708,3 +2708,259 @@ footer { background: var(--green-dark); color: rgba(255,255,255,0.5); padding: 5
 ══════════════════════════════ */
 .lv-red-vivid { background: #E8150A; }
 .lv-red-dark  { background: #B01008; }
+
+/* ══════════════════════════════
+   INSTAGRAM EINWILLIGUNG & STATUS
+══════════════════════════════ */
+.insta-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+.insta-consent-actions .insta-consent-btn {
+  margin-top: 0;
+}
+.insta-consent-status {
+  position: relative;
+  z-index: 1;
+  max-width: 664px;
+  margin: -22px auto 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.6);
+}
+.insta-consent-status[hidden] {
+  display: none;
+}
+.insta-status-action {
+  background: none;
+  border: 1px solid rgba(201,168,76,0.45);
+  color: var(--gold-light);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.insta-status-action:hover {
+  background: rgba(201,168,76,0.16);
+  border-color: var(--gold-light);
+  color: var(--white);
+}
+
+/* ══════════════════════════════
+   FOOTER COOKIE-BUTTON & BANNER
+══════════════════════════════ */
+.footer-consent-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: rgba(255,255,255,0.62);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.footer-consent-btn:hover {
+  color: var(--gold-light);
+}
+
+.cookie-banner {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 300;
+  display: none;
+  justify-content: center;
+  pointer-events: none;
+}
+.cookie-banner.open {
+  display: flex;
+}
+.cookie-banner-inner {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 920px;
+  background: rgba(18, 44, 24, 0.97);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(201,168,76,0.35);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.42);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  color: rgba(255,255,255,0.88);
+}
+.cookie-banner-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  color: var(--white);
+  margin-bottom: 5px;
+}
+.cookie-banner-text p {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.75);
+}
+.cookie-banner-text a {
+  color: var(--gold-light);
+  text-underline-offset: 3px;
+}
+.cookie-banner-text a:hover {
+  color: var(--white);
+}
+.cookie-banner-status {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+.cookie-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.cookie-btn {
+  padding: 10px 18px;
+  border-radius: 4px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+.cookie-btn-primary {
+  background: var(--gold);
+  color: var(--green-dark);
+  border: 1px solid var(--gold);
+}
+.cookie-btn-primary:hover {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+}
+.cookie-btn-secondary {
+  background: transparent;
+  color: rgba(255,255,255,0.88);
+  border: 1px solid rgba(255,255,255,0.34);
+}
+.cookie-btn-secondary:hover {
+  border-color: var(--white);
+  color: var(--white);
+  background: rgba(255,255,255,0.08);
+}
+
+@media (max-width: 760px) {
+  .cookie-banner {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .cookie-banner-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px;
+  }
+  .cookie-banner-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .cookie-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* ══════════════════════════════
+   KONTAKTFORMULAR (DIREKTVERSAND)
+══════════════════════════════ */
+.kontakt-field label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-mid);
+  margin-bottom: 6px;
+}
+.kontakt-field input,
+.kontakt-field textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid rgba(45,96,64,0.2);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: 'Lato', sans-serif;
+  color: var(--text-dark);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.kontakt-field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+.kontakt-field input:focus,
+.kontakt-field textarea:focus {
+  border-color: var(--green-mid);
+  box-shadow: 0 0 0 3px rgba(45,96,64,0.1);
+}
+.kontakt-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.kontakt-form button[disabled] {
+  opacity: 0.65;
+  cursor: wait;
+}
+.kontakt-privacy-note {
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text-mid);
+}
+.kontakt-privacy-note a {
+  color: var(--green-mid);
+  text-underline-offset: 2px;
+}
+.kontakt-feedback {
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.kontakt-feedback[hidden] {
+  display: none;
+}
+.kontakt-feedback-success {
+  background: #e8f5e9;
+  color: #2d6040;
+  border-left: 4px solid var(--green-mid);
+}
+.kontakt-feedback-error {
+  background: #fdf2f2;
+  color: #8f1d1d;
+  border-left: 4px solid #c53030;
+}
+.kontakt-feedback a {
+  color: inherit;
+  font-weight: 700;
+}
+

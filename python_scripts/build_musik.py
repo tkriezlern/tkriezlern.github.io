@@ -188,7 +188,7 @@ def render_page(mappen_data, generated_at):
   <title>Musikarchiv – Trachtenkapelle Riezlern</title>
   <meta name="description" content="Interne Übersicht aktueller Musikmappen der Trachtenkapelle Riezlern." />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" href="images/icon.png" />
+  <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
   <link rel="apple-touch-icon" href="images/favicon.png" />
 </head>
 <body>
