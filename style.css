@@ -234,6 +234,8 @@ nav {
 }
 
 .hero-text-backdrop {
+  position: relative;
+  overflow: hidden;
   background: rgba(5, 20, 10, 0.78);
   backdrop-filter: blur(4px);
   border: 1px solid rgba(255,255,255,0.09);
@@ -241,6 +243,29 @@ nav {
   padding: 40px 52px 44px;
   display: flex; flex-direction: column; align-items: center;
   max-width: 680px; width: 100%;
+}
+.hero-text-backdrop > *:not(.hero-clef-bg) {
+  position: relative;
+  z-index: 1;
+}
+.hero-clef-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clef-color, var(--gold));
+  opacity: 0.25;
+  filter: drop-shadow(0 0 26px var(--clef-glow, rgba(201,168,76,0.45)));
+  transform: translateY(var(--clef-shift, 0px)) rotate(var(--clef-rot, -6deg));
+  will-change: transform, color, filter;
+}
+.hero-clef-bg svg {
+  height: 92%;
+  width: auto;
+  max-height: 360px;
 }
 
 .hero-eyebrow {
