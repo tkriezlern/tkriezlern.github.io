@@ -187,9 +187,9 @@ def render_page(mappen_data, generated_at):
   <meta name="robots" content="noindex, nofollow" />
   <title>Musikarchiv – Trachtenkapelle Riezlern</title>
   <meta name="description" content="Interne Übersicht aktueller Musikmappen der Trachtenkapelle Riezlern." />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261223" />
   <link rel="icon" type="image/svg+xml" href="images/icon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json?v=20261223" />
   <meta name="theme-color" content="#1a3a22" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -215,8 +215,8 @@ def render_page(mappen_data, generated_at):
 </section>
 
 <div id="site-footer"></div>
-<script type="module" src="js/layout.js"></script>
-<script type="module" src="js/musik.js"></script>
+<script type="module" src="js/layout.js?v=20261223"></script>
+<script type="module" src="js/musik.js?v=20261223"></script>
 </body>
 </html>
 """
