@@ -233,6 +233,9 @@ function renderEventList() {
 
         <div class="intern-event-actions">
           <button type="button" class="btn btn-outline-dark intern-btn-sm" data-action="detail" data-event-id="${escapeHtml(ev.id)}">Infos</button>
+          ${_me?.role === 'admin' && !ev.isCancelled ? `
+            <a class="btn btn-outline-dark intern-btn-sm" href="admin.html?event=${encodeURIComponent(ev.id)}">Anwesenheit</a>
+          ` : ''}
           ${ev.isCancelled ? '' : `
             <button type="button" class="btn ${myAbs ? 'btn-gold-outline' : 'btn-green'} intern-btn-sm" data-action="absence" data-event-id="${escapeHtml(ev.id)}">
               ${myAbs ? 'Abmeldung ändern' : 'Abmelden'}

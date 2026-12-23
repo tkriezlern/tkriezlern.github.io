@@ -56,7 +56,7 @@
       </header>
 
       <div class="intern-tabs" role="tablist" aria-label="Admin Navigation">
-        <button type="button" class="intern-tab active" role="tab" aria-selected="true" data-tab="absences">Ausfall-Übersicht</button>
+        <button type="button" class="intern-tab active" role="tab" aria-selected="true" data-tab="absences">Anwesenheit &amp; Ausfälle</button>
         <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="rules">Benachrichtigungsregeln</button>
         <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="events">Termine &amp; Infos</button>
         <button type="button" class="intern-tab" role="tab" aria-selected="false" data-tab="members">Mitglieder &amp; Cloud</button>
@@ -64,21 +64,53 @@
 
       <div id="adminToast" class="intern-toast" hidden></div>
 
-      <!-- TAB 1: AUSFALL-ÜBERSICHT -->
+      <!-- TAB 1: ANWESENHEIT & AUSFÄLLE -->
       <div class="intern-tab-panel" id="tab-absences">
         <div class="intern-toolbar">
           <div class="intern-field" style="flex:1;min-width:260px;margin:0;">
-            <label for="absenceEventSelect">Termin auswählen</label>
+            <label for="absenceEventSelect">Probe oder Ausrückung auswählen</label>
             <select id="absenceEventSelect"></select>
           </div>
-          <button type="button" class="btn btn-outline-dark" id="exportCsvBtn">Probenstatistik (CSV) exportieren</button>
+          <div class="intern-inline-actions" style="margin-top:0;">
+            <button type="button" class="btn btn-outline-dark" id="exportCsvBtn">Detail-Export (CSV)</button>
+            <button type="button" class="btn btn-outline-dark" id="exportStatsCsvBtn">Mitglieder-Statistik (CSV)</button>
+          </div>
         </div>
 
+        <div class="intern-att-summary" id="attendanceSummaryBar"></div>
         <div class="intern-register-matrix" id="registerMatrix"></div>
 
         <div class="intern-card" style="margin-top:20px;">
-          <h3 id="absenceListHeading">Abmeldungen für diesen Termin</h3>
-          <div class="intern-table-wrap" id="absenceTableWrap"></div>
+          <div class="intern-att-card-head">
+            <div>
+              <h3 id="absenceListHeading">Tatsächliche Anwesenheit festhalten</h3>
+              <p class="intern-muted">Vorab abgemeldete Mitglieder sind als <strong>Entschuldigt</strong> vorbelegt. Wer ohne Abmeldung nicht erscheint, wird automatisch als <strong>Unentschuldigt gefehlt</strong> erfasst.</p>
+            </div>
+            <div class="intern-att-head-actions">
+              <button type="button" class="btn btn-outline-dark intern-btn-sm" id="resetDraftBtn">Aus Abmeldungen vorbelegen</button>
+              <button type="button" class="btn btn-green" id="saveAttendanceBtn">Anwesenheit speichern</button>
+            </div>
+          </div>
+
+          <div id="attendanceChecklist" class="intern-att-groups"></div>
+
+          <div class="intern-att-card-foot">
+            <span id="attendanceDirtyHint" class="intern-muted"></span>
+            <div class="intern-inline-actions" style="margin-top:0;">
+              <button type="button" class="btn btn-danger-outline intern-btn-sm" id="clearAttendanceBtn" hidden>Erfassung zurücksetzen</button>
+              <button type="button" class="btn btn-green" id="saveAttendanceBtnBottom">Anwesenheit speichern</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="intern-card" style="margin-top:20px;">
+          <div class="intern-att-card-head" style="margin-bottom:12px;">
+            <div>
+              <h3>Mitglieder-Statistik (erfasste Proben &amp; Ausrückungen)</h3>
+              <p class="intern-muted" id="statsMetaInfo">Auswertung über alle bisher gespeicherten Anwesenheitslisten.</p>
+            </div>
+          </div>
+          <div class="intern-table-wrap" id="memberStatsTableWrap"></div>
         </div>
       </div>
 

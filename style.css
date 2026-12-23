@@ -3619,7 +3619,156 @@ footer { background: var(--green-dark); color: rgba(255,255,255,0.5); padding: 5
 .intern-mem-reg-row:last-child { border-bottom: none; }
 .intern-leader-check { font-size: 0.8rem; color: var(--text-mid); }
 
+/* Admin Anwesenheitserfassung */
+.intern-att-summary {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  border: 1px solid rgba(26,58,34,0.09);
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.intern-att-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.intern-att-counters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.intern-att-counter {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--cream);
+  border-left: 4px solid var(--green-mid);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.intern-att-counter strong { font-size: 1.45rem; line-height: 1.1; color: var(--green-dark); }
+.intern-att-counter span { font-size: 0.76rem; color: var(--text-mid); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.intern-att-counter.is-present { border-left-color: var(--green-mid); }
+.intern-att-counter.is-late { border-left-color: var(--gold); }
+.intern-att-counter.is-excused { border-left-color: #6b7280; }
+.intern-att-counter.is-unexcused { border-left-color: #c53030; background: #fdf2f2; }
+.intern-att-counter.is-unexcused strong { color: #9b1c1c; }
+
+.intern-reg-tile-warn {
+  margin-top: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #9b1c1c;
+}
+.intern-att-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.intern-att-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.intern-att-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.intern-att-group-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green-mid);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(26,58,34,0.12);
+}
+.intern-att-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intern-att-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--cream);
+  border: 1px solid rgba(26,58,34,0.08);
+}
+.intern-att-row.is-excused {
+  background: #f5f6f7;
+  border-left: 4px solid #6b7280;
+}
+.intern-att-row.is-unexcused {
+  background: #fdf2f2;
+  border-color: rgba(197,48,48,0.28);
+  border-left: 4px solid #c53030;
+}
+.intern-att-person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 180px;
+}
+.intern-att-pre { font-size: 0.78rem; color: var(--text-mid); }
+.intern-att-pre.is-excused { color: #374151; font-weight: 700; }
+.intern-att-pre.is-partial { color: #8a5600; font-weight: 700; }
+.intern-att-pre.is-none { color: #777; }
+
+.intern-att-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.intern-att-btn {
+  appearance: none;
+  border: 1px solid rgba(26,58,34,0.22);
+  background: var(--white);
+  color: var(--text-dark);
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.intern-att-btn:hover { border-color: var(--green-dark); }
+.intern-att-btn.is-present.active { background: var(--green-mid); border-color: var(--green-mid); color: var(--white); }
+.intern-att-btn.is-late.active { background: var(--gold); border-color: var(--gold); color: var(--green-dark); }
+.intern-att-btn.is-excused.active { background: #4b5563; border-color: #4b5563; color: var(--white); }
+.intern-att-btn.is-unexcused.active { background: #c53030; border-color: #c53030; color: var(--white); }
+
+.intern-att-card-foot {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(26,58,34,0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 720px) {
+  .intern-att-counters { grid-template-columns: repeat(2, 1fr); }
+  .intern-att-row { align-items: stretch; flex-direction: column; }
+  .intern-att-controls { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .intern-att-btn { text-align: center; }
   .intern-login-card { padding: 26px 20px; }
   .intern-event-card,
   .intern-rule-card { flex-direction: column; align-items: stretch; }
