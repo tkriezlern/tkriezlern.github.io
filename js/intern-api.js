@@ -52,6 +52,13 @@ export const ABSENCE_REASONS = [
   { id: 'other', label: 'Sonstiges' },
 ];
 
+export const ATTENDANCE_STATUS_LABELS = {
+  present: 'Anwesend',
+  late: 'Teilweise / Später',
+  excused: 'Entschuldigt gefehlt',
+  unexcused: 'Unentschuldigt gefehlt',
+};
+
 const REGISTER_ALIAS_RULES = [
   { pattern: /\b(tutti|generalprobe|hauptversammlung|jahreshauptversammlung|offene probe)\b/i, all: true },
   { pattern: /\bflöte|flöten|oboe\b/i, ids: ['floeten'] },
@@ -423,13 +430,15 @@ async function loadEventsFromCsv() {
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
+    // Für die Anwesenheitserfassung auch kürzlich vergangene Proben/Ausrückungen (60 Tage zurück) laden
+    const lookback = new Date(today.getTime() - 60 * 86400000);
 
     const events = [];
     rows.forEach((row, index) => {
       const start = parseStartTime(row['Start Time'] || '');
       if (!start) return;
       const evDate = new Date(`${start.date}T00:00:00`);
-      if (Number.isNaN(evDate.getTime()) || evDate < today) return;
+      if (Number.isNaN(evDate.getTime()) || evDate < lookback) return;
 
       const isPublic = /^(ja|yes|true|1)$/i.test(row['Öffentlich'] || '');
       const category = (row['Kategorie'] || '').trim();
@@ -468,7 +477,7 @@ async function loadEventsFromCsv() {
 }
 
 // ── DEMO-STORE (NUR IM BROWSER-SESSION-SPEICHER, KEIN SERVER) ────────────────
-const SESSION_KEY = 'tk_intern_demo_state_v4';
+const SESSION_KEY = 'tk_intern_demo_state_v5';
 
 let _state = null;
 let _pendingLogin = null; // { email, code, memberId, expiresAt }
@@ -495,10 +504,15 @@ async function ensureState() {
   const rules = createInitialRules();
 
   // Ein paar realistische Beispiel-Abmeldungen auf den nächsten Terminen (nur für Demo-Sichtbarkeit)
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const upcoming = events.filter((e) => e.date >= todayIso);
+  const past = events.filter((e) => e.date < todayIso);
+
   const absences = [];
-  const nextTutti = events.find((e) => e.type === 'probe' && e.targetAllRegisters);
-  const nextKlarinetten = events.find((e) => e.type === 'probe' && e.targetRegisterIds.includes('klarinetten'));
-  const nextAuftritt = events.find((e) => e.type === 'auftritt');
+  const nextTutti = upcoming.find((e) => e.type === 'probe' && e.targetAllRegisters);
+  const nextKlarinetten = upcoming.find((e) => e.type === 'probe' && e.targetRegisterIds.includes('klarinetten'));
+  const nextAuftritt = upcoming.find((e) => e.type === 'auftritt');
+  const lastPastEvent = past.length ? past[past.length - 1] : null;
 
   if (nextTutti) {
     absences.push(
@@ -559,12 +573,45 @@ async function ensureState() {
     });
   }
 
+  // Beispiel: Letzter vergangener Termin bereits mit tatsächlicher Anwesenheit erfasst
+  const attendance = [];
+  const attendanceMeta = {};
+  if (lastPastEvent) {
+    absences.push({
+      id: 'abs-demo-past-1',
+      eventId: lastPastEvent.id,
+      memberId: 'm8', // Maria war entschuldigt abgemeldet
+      status: 'absent',
+      timeNote: '',
+      reason: 'sick',
+      comment: 'Erkältet',
+      createdAt: `${lastPastEvent.date}T12:00:00.000Z`,
+    });
+    const recAt = `${lastPastEvent.date}T21:00:00.000Z`;
+    attendanceMeta[lastPastEvent.id] = { recordedAt: recAt, recordedBy: 'Katrin Berchtold' };
+    members.forEach((m) => {
+      let status = 'present';
+      if (m.id === 'm8') status = 'excused';
+      else if (m.id === 'm5') status = 'unexcused'; // Beispiel für unentschuldigtes Fehlen ohne Abmeldung
+      attendance.push({
+        eventId: lastPastEvent.id,
+        memberId: m.id,
+        status,
+        note: '',
+        recordedAt: recAt,
+        recordedBy: 'Katrin Berchtold',
+      });
+    });
+  }
+
   _state = {
     currentMemberId: null,
     rememberDevice: true,
     members,
     events,
     absences,
+    attendance,
+    attendanceMeta,
     rules,
     logs: [],
     lastSheetSync: new Date().toISOString(),
@@ -620,6 +667,10 @@ export function getRegisterName(id) {
 
 export function getReasonLabel(id) {
   return ABSENCE_REASONS.find((r) => r.id === id)?.label || id;
+}
+
+export function getAttendanceStatusLabel(status) {
+  return ATTENDANCE_STATUS_LABELS[status] || status;
 }
 
 export function memberAppliesToEvent(member, event) {
@@ -795,8 +846,11 @@ export async function getMemberEvents() {
   if (!me) throw new Error('Nicht angemeldet.');
 
   const isPrivileged = me.role === 'admin' || me.tags.includes('Dirigent');
+  const todayIso = new Date().toISOString().slice(0, 10);
 
-  return state.events.map((ev) => {
+  return state.events
+    .filter((ev) => ev.date >= todayIso)
+    .map((ev) => {
     const evAbsences = state.absences.filter((a) => a.eventId === ev.id);
     const myAbsence = evAbsences.find((a) => a.memberId === me.id) || null;
 
@@ -1007,7 +1061,10 @@ export async function generatePersonalIcs(scope = 'mine') {
   const me = state.members.find((m) => m.id === state.currentMemberId);
   if (!me) throw new Error('Nicht angemeldet.');
 
-  const list = state.events.filter((ev) => !ev.isCancelled && (scope === 'all' || memberAppliesToEvent(me, ev)));
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const list = state.events.filter((ev) =>
+    ev.date >= todayIso && !ev.isCancelled && (scope === 'all' || memberAppliesToEvent(me, ev))
+  );
   const calName = scope === 'all'
     ? 'Trachtenkapelle Riezlern – Gesamter Probenplan'
     : `Trachtenkapelle Riezlern – Mein Plan (${me.registers.map((r) => getRegisterName(r.registerId)).join(', ')})`;
@@ -1060,10 +1117,114 @@ export async function getAdminOverview() {
     members: structuredClone(state.members),
     events: structuredClone(state.events),
     absences: structuredClone(state.absences),
+    attendance: structuredClone(state.attendance || []),
+    attendanceMeta: structuredClone(state.attendanceMeta || {}),
     rules: structuredClone(state.rules),
     logs: structuredClone(state.logs),
     lastSheetSync: state.lastSheetSync,
   };
+}
+
+// Erstellt die vollständige Anwesenheitsliste für einen Termin:
+// - Bereits gespeicherte Einträge behalten ihren Status.
+// - Noch nicht erfasste Mitglieder werden intelligent vorbelegt:
+//   Abmeldung 'absent' -> 'excused', 'partial' -> 'late', keine Abmeldung -> 'present'.
+// - Markiert der Admin ein Mitglied ohne Abmeldung als nicht erschienen -> automatisch 'unexcused'.
+export function buildEventAttendanceRows(data, eventId) {
+  const ev = data.events.find((e) => e.id === eventId);
+  if (!ev) return [];
+  const evAbsences = data.absences.filter((a) => a.eventId === eventId);
+  const evAtt = (data.attendance || []).filter((a) => a.eventId === eventId);
+  const attByMember = new Map(evAtt.map((a) => [a.memberId, a]));
+  const absByMember = new Map(evAbsences.map((a) => [a.memberId, a]));
+
+  return data.members
+    .filter((m) => m.isActive && memberAppliesToEvent(m, ev))
+    .map((m) => {
+      const absence = absByMember.get(m.id) || null;
+      const saved = attByMember.get(m.id) || null;
+      let status = saved?.status;
+      if (!status) {
+        if (absence?.status === 'absent') status = 'excused';
+        else if (absence?.status === 'partial') status = 'late';
+        else status = 'present';
+      }
+      return {
+        member: m,
+        absence,
+        saved,
+        status,
+        note: saved?.note || '',
+        hasPreAbsence: Boolean(absence),
+        defaultMissingStatus: absence ? 'excused' : 'unexcused',
+      };
+    });
+}
+
+export async function adminSaveAttendance(eventId, entries) {
+  const { state, me } = await requireAdmin();
+  const ev = state.events.find((e) => e.id === eventId);
+  if (!ev) throw new Error('Termin nicht gefunden.');
+
+  const now = new Date().toISOString();
+  const recorder = `${me.firstName} ${me.lastName}`;
+  const evAbsences = new Map(
+    state.absences.filter((a) => a.eventId === eventId).map((a) => [a.memberId, a])
+  );
+
+  state.attendance = (state.attendance || []).filter((a) => a.eventId !== eventId);
+
+  for (const item of entries) {
+    let status = item.status;
+    // Sicherheitsregel: 'missing' ohne Abmeldung wird immer zu 'unexcused'
+    if (status === 'missing') {
+      status = evAbsences.has(item.memberId) ? 'excused' : 'unexcused';
+    }
+    if (!['present', 'late', 'excused', 'unexcused'].includes(status)) {
+      status = 'present';
+    }
+    state.attendance.push({
+      eventId,
+      memberId: item.memberId,
+      status,
+      note: String(item.note || '').trim(),
+      recordedAt: now,
+      recordedBy: recorder,
+    });
+  }
+
+  state.attendanceMeta = state.attendanceMeta || {};
+  state.attendanceMeta[eventId] = { recordedAt: now, recordedBy: recorder };
+  persistState();
+  return { ok: true, recordedAt: now, recordedBy: recorder };
+}
+
+export async function adminClearAttendance(eventId) {
+  const { state } = await requireAdmin();
+  state.attendance = (state.attendance || []).filter((a) => a.eventId !== eventId);
+  if (state.attendanceMeta) delete state.attendanceMeta[eventId];
+  persistState();
+  return { ok: true };
+}
+
+export function computeMemberAttendanceStats(data) {
+  const recordedIds = new Set(Object.keys(data.attendanceMeta || {}));
+  const attList = (data.attendance || []).filter((a) => recordedIds.has(a.eventId));
+
+  return data.members
+    .filter((m) => m.isActive)
+    .map((m) => {
+      const rows = attList.filter((a) => a.memberId === m.id);
+      const present = rows.filter((r) => r.status === 'present').length;
+      const late = rows.filter((r) => r.status === 'late').length;
+      const excused = rows.filter((r) => r.status === 'excused').length;
+      const unexcused = rows.filter((r) => r.status === 'unexcused').length;
+      const total = rows.length;
+      const attended = present + late;
+      const rate = total > 0 ? Math.round((attended / total) * 100) : null;
+      return { member: m, total, present, late, excused, unexcused, rate };
+    })
+    .sort((a, b) => (b.unexcused - a.unexcused) || `${a.member.lastName} ${a.member.firstName}`.localeCompare(`${b.member.lastName} ${b.member.firstName}`));
 }
 
 export async function adminSaveRule(rule) {
@@ -1196,22 +1357,80 @@ export async function adminSyncGoogleSheet() {
 export async function adminExportAbsencesCsv() {
   const { state } = await requireAdmin();
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const rows = [['Datum', 'Uhrzeit', 'Termin', 'Typ', 'Mitglied', 'Register', 'Status', 'Hinweis Zeit', 'Grund', 'Kommentar']];
-  for (const abs of state.absences) {
-    const ev = state.events.find((e) => e.id === abs.eventId);
-    const m = state.members.find((x) => x.id === abs.memberId);
-    if (!ev || !m) continue;
+  const rows = [[
+    'Datum',
+    'Uhrzeit',
+    'Termin',
+    'Typ',
+    'Mitglied',
+    'Register',
+    'Vorab abgemeldet',
+    'Tatsächlicher Status',
+    'Hinweis Zeit',
+    'Grund (Abmeldung)',
+    'Kommentar / Notiz',
+  ]];
+
+  // Alle Termine mit entweder erfasster Anwesenheit oder Abmeldungen exportieren
+  const relevantEventIds = new Set([
+    ...Object.keys(state.attendanceMeta || {}),
+    ...state.absences.map((a) => a.eventId),
+  ]);
+
+  const sortedEvents = state.events.filter((e) => relevantEventIds.has(e.id));
+  for (const ev of sortedEvents) {
+    const isRecorded = Boolean(state.attendanceMeta?.[ev.id]);
+    const evAbsMap = new Map(state.absences.filter((a) => a.eventId === ev.id).map((a) => [a.memberId, a]));
+    const evAttMap = new Map((state.attendance || []).filter((a) => a.eventId === ev.id).map((a) => [a.memberId, a]));
+
+    const memberIds = isRecorded
+      ? [...new Set([...evAttMap.keys(), ...evAbsMap.keys()])]
+      : [...evAbsMap.keys()];
+
+    for (const memberId of memberIds) {
+      const m = state.members.find((x) => x.id === memberId);
+      if (!m) continue;
+      const abs = evAbsMap.get(memberId);
+      const att = evAttMap.get(memberId);
+      const statusText = att
+        ? getAttendanceStatusLabel(att.status)
+        : abs?.status === 'partial'
+          ? 'Vorab: Komme später / gehe früher'
+          : 'Vorab: Abgemeldet';
+
+      rows.push([
+        ev.date,
+        ev.startTime,
+        ev.title,
+        ev.type,
+        `${m.firstName} ${m.lastName}`,
+        m.registers.map((r) => getRegisterName(r.registerId)).join(' / '),
+        abs ? 'Ja' : 'Nein',
+        statusText,
+        abs?.timeNote || '',
+        abs ? getReasonLabel(abs.reason) : '',
+        [abs?.comment, att?.note].filter(Boolean).join(' | '),
+      ]);
+    }
+  }
+  return '\uFEFF' + rows.map((r) => r.map(esc).join(';')).join('\r\n');
+}
+
+export async function adminExportMemberStatsCsv() {
+  const { state } = await requireAdmin();
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const stats = computeMemberAttendanceStats(state);
+  const rows = [['Mitglied', 'Register', 'Erfasste Termine', 'Anwesend', 'Teilweise', 'Entschuldigt', 'Unentschuldigt', 'Quote (%)']];
+  for (const s of stats) {
     rows.push([
-      ev.date,
-      ev.startTime,
-      ev.title,
-      ev.type,
-      `${m.firstName} ${m.lastName}`,
-      m.registers.map((r) => getRegisterName(r.registerId)).join(' / '),
-      abs.status === 'partial' ? 'Komme später / gehe früher' : 'Abwesend',
-      abs.timeNote || '',
-      getReasonLabel(abs.reason),
-      abs.comment || '',
+      `${s.member.firstName} ${s.member.lastName}`,
+      s.member.registers.map((r) => getRegisterName(r.registerId)).join(' / '),
+      s.total,
+      s.present,
+      s.late,
+      s.excused,
+      s.unexcused,
+      s.rate === null ? '–' : `${s.rate}%`,
     ]);
   }
   return '\uFEFF' + rows.map((r) => r.map(esc).join(';')).join('\r\n');

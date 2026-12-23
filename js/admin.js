@@ -5,13 +5,18 @@ import {
   API_CONFIG,
   FUNCTION_TAGS,
   REGISTERS,
+  adminClearAttendance,
   adminDeleteEvent,
   adminDeleteRule,
   adminExportAbsencesCsv,
+  adminExportMemberStatsCsv,
+  adminSaveAttendance,
   adminSaveEvent,
   adminSaveMember,
   adminSaveRule,
   adminSyncGoogleSheet,
+  buildEventAttendanceRows,
+  computeMemberAttendanceStats,
   getAdminOverview,
   getMe,
   getMemberCloudScope,
@@ -24,7 +29,9 @@ import {
 
 let _me = null;
 let _data = null;
-let _selectedEventId = null;
+let _selectedEventId = new URLSearchParams(location.search).get('event') || null;
+let _draftMap = new Map(); // memberId -> { status, note }
+let _draftDirty = false;
 
 const SCOPE_LABELS = {
   all: 'Alle Termine',
@@ -62,93 +69,240 @@ function closeModal(id) {
   }
 }
 
-// ── TAB 1: AUSFALL-ÜBERSICHT ─────────────────────────────────────────────────
-function renderAbsencesTab() {
-  const select = document.getElementById('absenceEventSelect');
-  const events = _data.events;
-  if (!events.length) {
-    select.innerHTML = '<option value="">Keine kommenden Termine</option>';
-    document.getElementById('registerMatrix').innerHTML = '';
-    document.getElementById('absenceTableWrap').innerHTML = '<p class="intern-muted">Keine Termine vorhanden.</p>';
-    return;
-  }
+// ── TAB 1: ANWESENHEIT & AUSFÄLLE ────────────────────────────────────────────
+function loadDraftForSelectedEvent(forceFromAbsences = false) {
+  _draftMap = new Map();
+  _draftDirty = forceFromAbsences;
+  if (!_data || !_selectedEventId) return;
 
-  if (!_selectedEventId || !events.some((e) => e.id === _selectedEventId)) {
-    const firstWithAbs = events.find((e) => _data.absences.some((a) => a.eventId === e.id));
-    _selectedEventId = (firstWithAbs || events[0]).id;
-  }
+  const sourceData = forceFromAbsences
+    ? { ..._data, attendance: [] }
+    : _data;
+  const rows = buildEventAttendanceRows(sourceData, _selectedEventId);
+  rows.forEach((r) => {
+    _draftMap.set(r.member.id, { status: r.status, note: r.note || '' });
+  });
+}
 
-  select.innerHTML = events.map((ev) => {
-    const count = _data.absences.filter((a) => a.eventId === ev.id).length;
-    const badge = count > 0 ? ` — ${count} Abmeldung${count === 1 ? '' : 'en'}` : '';
-    return `<option value="${escapeHtml(ev.id)}" ${ev.id === _selectedEventId ? 'selected' : ''}>
-      ${escapeHtml(formatDateShort(ev.date))} · ${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)} Uhr)${escapeHtml(badge)}
-    </option>`;
-  }).join('');
+function renderAttendanceLiveView() {
+  const ev = _data.events.find((e) => e.id === _selectedEventId);
+  if (!ev) return;
 
-  const ev = events.find((e) => e.id === _selectedEventId);
-  const evAbsences = _data.absences.filter((a) => a.eventId === ev.id);
+  const rows = buildEventAttendanceRows(_data, ev.id);
+  const meta = _data.attendanceMeta?.[ev.id] || null;
+  const isRecorded = Boolean(meta);
 
-  // Register-Matrix bauen
-  const activeMembers = _data.members.filter((m) => m.isActive);
+  // Aktuellen Entwurf über die Zeilen legen
+  const liveRows = rows.map((r) => {
+    const draft = _draftMap.get(r.member.id);
+    return {
+      ...r,
+      status: draft ? draft.status : r.status,
+      note: draft ? draft.note : r.note,
+    };
+  });
+
+  // Zähler berechnen
+  const counts = { present: 0, late: 0, excused: 0, unexcused: 0 };
+  liveRows.forEach((r) => { if (counts[r.status] !== undefined) counts[r.status]++; });
+
+  const metaBadge = isRecorded
+    ? `<span class="intern-status intern-status-ok">Erfasst ✓ (${escapeHtml(meta.recordedBy)}, ${escapeHtml(new Date(meta.recordedAt).toLocaleDateString('de-AT'))})</span>`
+    : `<span class="intern-status intern-status-partial">Noch nicht erfasst (Vorbelegung aus Abmeldungen)</span>`;
+
+  document.getElementById('attendanceSummaryBar').innerHTML = `
+    <div class="intern-att-summary-meta">
+      ${metaBadge}
+      ${_draftDirty ? `<span class="intern-pill intern-pill-gold">Ungespeicherte Änderungen</span>` : ''}
+    </div>
+    <div class="intern-att-counters">
+      <div class="intern-att-counter is-present"><strong>${counts.present}</strong><span>Anwesend</span></div>
+      <div class="intern-att-counter is-late"><strong>${counts.late}</strong><span>Teilw. / Später</span></div>
+      <div class="intern-att-counter is-excused"><strong>${counts.excused}</strong><span>Entschuldigt</span></div>
+      <div class="intern-att-counter is-unexcused"><strong>${counts.unexcused}</strong><span>Unentschuldigt</span></div>
+    </div>
+  `;
+
+  // Register-Matrix live auf Basis des aktuellen Stands
   const relevantRegs = ev.targetAllRegisters
-    ? REGISTERS.filter((r) => activeMembers.some((m) => m.registers.some((mr) => mr.registerId === r.id)))
+    ? REGISTERS.filter((r) => liveRows.some((row) => row.member.registers.some((mr) => mr.registerId === r.id)))
     : REGISTERS.filter((r) => ev.targetRegisterIds.includes(r.id));
 
-  const matrix = document.getElementById('registerMatrix');
-  matrix.innerHTML = relevantRegs.map((reg) => {
-    const inReg = activeMembers.filter((m) => m.registers.some((mr) => mr.registerId === reg.id));
-    const missing = inReg.filter((m) => evAbsences.some((a) => a.memberId === m.id));
+  document.getElementById('registerMatrix').innerHTML = relevantRegs.map((reg) => {
+    const inReg = liveRows.filter((row) => row.member.registers.some((mr) => mr.registerId === reg.id));
+    const missing = inReg.filter((row) => row.status === 'excused' || row.status === 'unexcused');
+    const unexcusedCount = inReg.filter((row) => row.status === 'unexcused').length;
     const ratio = inReg.length ? missing.length / inReg.length : 0;
-    const stateClass = ratio >= 0.5 ? 'is-warn' : missing.length > 0 ? 'is-info' : 'is-ok';
+    const stateClass = unexcusedCount > 0 || ratio >= 0.5 ? 'is-warn' : missing.length > 0 ? 'is-info' : 'is-ok';
 
     return `
       <div class="intern-reg-tile ${stateClass}">
         <div class="intern-reg-tile-name">${escapeHtml(reg.name)}</div>
-        <div class="intern-reg-tile-stat">${missing.length} / ${inReg.length} <span>fehlen</span></div>
+        <div class="intern-reg-tile-stat">${inReg.length - missing.length} / ${inReg.length} <span>da</span></div>
+        ${unexcusedCount > 0 ? `<div class="intern-reg-tile-warn">${unexcusedCount} unentschuldigt</div>` : ''}
       </div>
     `;
   }).join('');
 
-  document.getElementById('absenceListHeading').textContent = `Abmeldungen: ${ev.title} (${formatDateShort(ev.date)})`;
-  const wrap = document.getElementById('absenceTableWrap');
+  document.getElementById('absenceListHeading').textContent = `Tatsächliche Anwesenheit: ${ev.title} (${formatDateShort(ev.date)})`;
+  document.getElementById('clearAttendanceBtn').hidden = !isRecorded;
+  document.getElementById('attendanceDirtyHint').textContent = _draftDirty
+    ? 'Änderungen noch nicht gespeichert – klicke auf „Anwesenheit speichern“.'
+    : isRecorded
+      ? `Zuletzt gespeichert von ${meta.recordedBy}.`
+      : 'Tippe bei fehlenden Mitgliedern auf „Entsch.“ oder „Unentsch.“ und speichere die Liste.';
 
-  if (!evAbsences.length) {
-    wrap.innerHTML = `<p class="intern-muted">Für diesen Termin liegen aktuell keine Abmeldungen vor.</p>`;
+  // Checkliste gruppiert nach Haupt-Register
+  const grouped = new Map();
+  liveRows.forEach((row) => {
+    const primaryReg = row.member.registers[0]?.registerId || 'sonstige';
+    if (!grouped.has(primaryReg)) grouped.set(primaryReg, []);
+    grouped.get(primaryReg).push(row);
+  });
+
+  const checklistEl = document.getElementById('attendanceChecklist');
+  if (!liveRows.length) {
+    checklistEl.innerHTML = `<p class="intern-muted">Keine relevanten Mitglieder für diesen Termin gefunden.</p>`;
+  } else {
+    checklistEl.innerHTML = [...grouped.entries()].map(([regId, groupRows]) => `
+      <div class="intern-att-group">
+        <div class="intern-att-group-title">${escapeHtml(getRegisterName(regId))}</div>
+        <div class="intern-att-rows">
+          ${groupRows.map((row) => {
+            const m = row.member;
+            const abs = row.absence;
+            let preInfo = `<span class="intern-att-pre is-none">Keine Vorab-Abmeldung</span>`;
+            if (abs?.status === 'absent') {
+              preInfo = `<span class="intern-att-pre is-excused">Abgemeldet (${escapeHtml(getReasonLabel(abs.reason))}${abs.comment ? `: ${escapeHtml(abs.comment)}` : ''})</span>`;
+            } else if (abs?.status === 'partial') {
+              preInfo = `<span class="intern-att-pre is-partial">Vorab: ${escapeHtml(abs.timeNote || 'kommt später / geht früher')}${abs.comment ? ` – ${escapeHtml(abs.comment)}` : ''}</span>`;
+            }
+
+            const btn = (val, label, cls) => `
+              <button type="button"
+                class="intern-att-btn ${cls}${row.status === val ? ' active' : ''}"
+                data-att-member="${escapeHtml(m.id)}"
+                data-att-status="${val}"
+                aria-pressed="${row.status === val}">${label}</button>`;
+
+            // Wenn keine Abmeldung vorliegt, ist das schnelle "Fehlt"-Feld direkt Unentschuldigt!
+            const missingLabel = row.hasPreAbsence ? 'Unentsch.' : '✕ Unentsch.';
+            const rowStateClass = row.status === 'unexcused' ? ' is-unexcused' : row.status === 'excused' ? ' is-excused' : '';
+
+            return `
+              <div class="intern-att-row${rowStateClass}">
+                <div class="intern-att-person">
+                  <strong>${escapeHtml(m.firstName)} ${escapeHtml(m.lastName)}</strong>
+                  ${preInfo}
+                </div>
+                <div class="intern-att-controls" role="group" aria-label="Anwesenheit ${escapeHtml(m.firstName)} ${escapeHtml(m.lastName)}">
+                  ${btn('present', '✓ Da', 'is-present')}
+                  ${btn('late', '⏱ Teilw.', 'is-late')}
+                  ${btn('excused', 'Entsch.', 'is-excused')}
+                  ${btn('unexcused', missingLabel, 'is-unexcused')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderMemberStatsTable() {
+  const recordedCount = Object.keys(_data.attendanceMeta || {}).length;
+  const infoEl = document.getElementById('statsMetaInfo');
+  const wrap = document.getElementById('memberStatsTableWrap');
+
+  infoEl.textContent = recordedCount
+    ? `Auswertung über ${recordedCount} erfasste Probe${recordedCount === 1 ? '' : 'n'} / Ausrückung${recordedCount === 1 ? '' : 'en'}.`
+    : 'Noch keine Anwesenheit gespeichert – speichere oben einen Termin, um die Statistik zu füllen.';
+
+  if (!recordedCount) {
+    wrap.innerHTML = `<p class="intern-muted">Noch keine erfassten Anwesenheiten vorhanden.</p>`;
     return;
   }
 
+  const stats = computeMemberAttendanceStats(_data);
   wrap.innerHTML = `
     <table class="intern-table">
       <thead>
         <tr>
           <th>Mitglied</th>
           <th>Register</th>
-          <th>Status</th>
-          <th>Grund</th>
-          <th>Kommentar</th>
+          <th>Erfasst</th>
+          <th>Anwesend</th>
+          <th>Teilw.</th>
+          <th>Entschuldigt</th>
+          <th>Unentschuldigt</th>
+          <th>Quote</th>
         </tr>
       </thead>
       <tbody>
-        ${evAbsences.map((abs) => {
-          const m = _data.members.find((x) => x.id === abs.memberId);
-          const regs = m ? m.registers.map((r) => getRegisterName(r.registerId)).join(', ') : '–';
-          const statusLabel = abs.status === 'partial'
-            ? `<span class="intern-status intern-status-partial">${escapeHtml(abs.timeNote || 'Später / früher')}</span>`
-            : `<span class="intern-status intern-status-absent">Abwesend</span>`;
-          return `
-            <tr>
-              <td><strong>${escapeHtml(m ? `${m.firstName} ${m.lastName}` : abs.memberId)}</strong></td>
-              <td>${escapeHtml(regs)}</td>
-              <td>${statusLabel}</td>
-              <td>${escapeHtml(getReasonLabel(abs.reason))}</td>
-              <td>${escapeHtml(abs.comment || '–')}</td>
-            </tr>
-          `;
-        }).join('')}
+        ${stats.map((s) => `
+          <tr>
+            <td><strong>${escapeHtml(s.member.firstName)} ${escapeHtml(s.member.lastName)}</strong></td>
+            <td>${escapeHtml(s.member.registers.map((r) => getRegisterName(r.registerId)).join(', ') || '–')}</td>
+            <td>${s.total}</td>
+            <td><span class="intern-status intern-status-ok">${s.present}</span></td>
+            <td>${s.late > 0 ? `<span class="intern-status intern-status-partial">${s.late}</span>` : '0'}</td>
+            <td>${s.excused}</td>
+            <td>${s.unexcused > 0 ? `<span class="intern-status intern-status-absent">${s.unexcused}</span>` : '0'}</td>
+            <td><strong>${s.rate === null ? '–' : `${s.rate} %`}</strong></td>
+          </tr>
+        `).join('')}
       </tbody>
     </table>
   `;
+}
+
+function renderAbsencesTab(reloadDraft = true) {
+  const select = document.getElementById('absenceEventSelect');
+  const events = _data.events;
+  if (!events.length) {
+    select.innerHTML = '<option value="">Keine Termine vorhanden</option>';
+    document.getElementById('registerMatrix').innerHTML = '';
+    document.getElementById('attendanceChecklist').innerHTML = '<p class="intern-muted">Keine Termine vorhanden.</p>';
+    return;
+  }
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  if (!_selectedEventId || !events.some((e) => e.id === _selectedEventId)) {
+    const nextWithAbs = events.find((e) => e.date >= todayIso && _data.absences.some((a) => a.eventId === e.id));
+    const firstUpcoming = events.find((e) => e.date >= todayIso);
+    _selectedEventId = (nextWithAbs || firstUpcoming || events[events.length - 1]).id;
+  }
+
+  const pastEvents = events.filter((e) => e.date < todayIso).reverse();
+  const upcomingEvents = events.filter((e) => e.date >= todayIso);
+
+  const optionHtml = (ev) => {
+    const isRec = Boolean(_data.attendanceMeta?.[ev.id]);
+    const absCount = _data.absences.filter((a) => a.eventId === ev.id).length;
+    const unexcCount = (_data.attendance || []).filter((a) => a.eventId === ev.id && a.status === 'unexcused').length;
+    const suffix = isRec
+      ? ` — ✓ Erfasst${unexcCount ? ` (${unexcCount} unentsch.)` : ''}`
+      : absCount > 0
+        ? ` — ${absCount} Abmeldung${absCount === 1 ? '' : 'en'}`
+        : '';
+    return `<option value="${escapeHtml(ev.id)}" ${ev.id === _selectedEventId ? 'selected' : ''}>
+      ${escapeHtml(formatDateShort(ev.date))} · ${escapeHtml(ev.title)} (${escapeHtml(ev.startTime)} Uhr)${escapeHtml(suffix)}
+    </option>`;
+  };
+
+  let selectHtml = '';
+  if (upcomingEvents.length) {
+    selectHtml += `<optgroup label="Kommende Proben &amp; Ausrückungen">${upcomingEvents.map(optionHtml).join('')}</optgroup>`;
+  }
+  if (pastEvents.length) {
+    selectHtml += `<optgroup label="Kürzlich stattgefunden (letzte 60 Tage)">${pastEvents.map(optionHtml).join('')}</optgroup>`;
+  }
+  select.innerHTML = selectHtml;
+
+  if (reloadDraft) loadDraftForSelectedEvent(false);
+  renderAttendanceLiveView();
+  renderMemberStatsTable();
 }
 
 // ── TAB 2: BENACHRICHTIGUNGSREGELN ───────────────────────────────────────────
@@ -469,22 +623,71 @@ function bindHandlers() {
     location.href = 'intern.html';
   });
 
-  // Tab 1: Termin-Auswahl & CSV-Export
+  // Tab 1: Termin-Auswahl, Anwesenheit erfassen & CSV-Exporte
   document.getElementById('absenceEventSelect')?.addEventListener('change', (e) => {
     _selectedEventId = e.target.value;
-    renderAbsencesTab();
+    renderAbsencesTab(true);
   });
-  document.getElementById('exportCsvBtn')?.addEventListener('click', async () => {
-    const csv = await adminExportAbsencesCsv();
+
+  document.getElementById('attendanceChecklist')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-att-member]');
+    if (!btn) return;
+    const memberId = btn.dataset.attMember;
+    const status = btn.dataset.attStatus;
+    const cur = _draftMap.get(memberId) || { status: 'present', note: '' };
+    _draftMap.set(memberId, { ...cur, status });
+    _draftDirty = true;
+    renderAttendanceLiveView();
+  });
+
+  const handleSaveAttendance = async () => {
+    if (!_selectedEventId) return;
+    const entries = [..._draftMap.entries()].map(([memberId, val]) => ({
+      memberId,
+      status: val.status,
+      note: val.note || '',
+    }));
+    await adminSaveAttendance(_selectedEventId, entries);
+    _draftDirty = false;
+    await refreshAdminView();
+    const unexc = entries.filter((e) => e.status === 'unexcused').length;
+    showAdminToast(`<strong>Anwesenheit gespeichert!</strong>${unexc ? ` (${unexc}× unentschuldigt gefehlt erfasst)` : ''}`);
+  };
+  document.getElementById('saveAttendanceBtn')?.addEventListener('click', handleSaveAttendance);
+  document.getElementById('saveAttendanceBtnBottom')?.addEventListener('click', handleSaveAttendance);
+
+  document.getElementById('resetDraftBtn')?.addEventListener('click', () => {
+    loadDraftForSelectedEvent(true);
+    renderAttendanceLiveView();
+  });
+
+  document.getElementById('clearAttendanceBtn')?.addEventListener('click', async () => {
+    if (!_selectedEventId) return;
+    await adminClearAttendance(_selectedEventId);
+    _draftDirty = false;
+    await refreshAdminView();
+    showAdminToast('Anwesenheitserfassung für diesen Termin wurde zurückgesetzt.');
+  });
+
+  const triggerDownload = (csv, filename) => {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `tk-riezlern-abwesenheiten-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  document.getElementById('exportCsvBtn')?.addEventListener('click', async () => {
+    const csv = await adminExportAbsencesCsv();
+    triggerDownload(csv, `tk-riezlern-anwesenheit-details-${new Date().toISOString().slice(0, 10)}.csv`);
+  });
+  document.getElementById('exportStatsCsvBtn')?.addEventListener('click', async () => {
+    const csv = await adminExportMemberStatsCsv();
+    triggerDownload(csv, `tk-riezlern-mitglieder-statistik-${new Date().toISOString().slice(0, 10)}.csv`);
   });
 
   // Tab 2: Regeln
