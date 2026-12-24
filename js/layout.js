@@ -14,7 +14,6 @@ const HEADER_HTML = `<nav>
     <li><a href="termine.html">Termine</a></li>
     <li><a href="rueckblicke.html">Rückblicke</a></li>
     <li><a href="index.html#instagram">Instagram</a></li>
-    <li><a href="intern.html">Intern</a></li>
     <li><a href="kontakt.html" class="nav-btn">Kontakt</a></li>
   </ul>
   <button class="nav-hamburger" id="hamburger" aria-label="Menü öffnen" aria-expanded="false">
@@ -39,7 +38,6 @@ const HEADER_HTML = `<nav>
   <a href="termine.html">Termine</a>
   <a href="rueckblicke.html">Rückblicke</a>
   <a href="index.html#instagram">Instagram</a>
-  <a href="intern.html">Intern (Mitglieder)</a>
   <a href="kontakt.html" class="m-btn">Kontakt</a>
 </div>
 
@@ -148,10 +146,171 @@ function initBirthdayPill() {
   update();
 }
 
+// Easter Egg: „Zeitreise …“ bei 1816 (Startseite & Vereinsseite)
+function initTimeTravel1816() {
+  const btn = document.getElementById('timeTravelBtn');
+  if (!btn) return;
+
+  const aboutImg = document.querySelector('img[src="images/general/about.jpg"]');
+  const origAboutSrc = aboutImg?.getAttribute('src') || '';
+  const origAboutAlt = aboutImg?.getAttribute('alt') || '';
+  const historicSrc = 'images/general/damals.jpg';
+  const historicAlt = 'Historische Aufnahme der Trachtenkapelle Riezlern';
+
+  let overlay = null;
+  let frame = null;
+  let banner = null;
+  let warp = null;
+  let warpRaf = 0;
+  let warpTimeout = 0;
+
+  function clearWarp() {
+    if (warpRaf) cancelAnimationFrame(warpRaf);
+    if (warpTimeout) clearTimeout(warpTimeout);
+    warpRaf = 0;
+    warpTimeout = 0;
+    warp?.remove();
+    warp = null;
+  }
+
+  function stopTimeTravel() {
+    clearWarp();
+    document.documentElement.classList.remove('time-travel-1816');
+    btn.textContent = 'Zeitreise …';
+    btn.setAttribute('aria-pressed', 'false');
+    if (aboutImg && origAboutSrc) {
+      aboutImg.setAttribute('src', origAboutSrc);
+      aboutImg.setAttribute('alt', origAboutAlt);
+    }
+    overlay?.remove();
+    frame?.remove();
+    banner?.remove();
+    overlay = null;
+    frame = null;
+    banner = null;
+  }
+
+  function mountArchiveLook() {
+    document.documentElement.classList.add('time-travel-1816');
+    btn.textContent = 'Zurück ins Heute';
+    btn.setAttribute('aria-pressed', 'true');
+    if (aboutImg) {
+      aboutImg.setAttribute('src', historicSrc);
+      aboutImg.setAttribute('alt', historicAlt);
+    }
+
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'timetravel-sepia-layer';
+      overlay.setAttribute('aria-hidden', 'true');
+      overlay.innerHTML = '<div class="timetravel-scratches"></div>';
+      document.body.appendChild(overlay);
+    }
+
+    if (!frame) {
+      frame = document.createElement('div');
+      frame.className = 'timetravel-frame';
+      frame.setAttribute('aria-hidden', 'true');
+      frame.innerHTML = `
+        <span class="ttf-corner ttf-tl">❦</span>
+        <span class="ttf-corner ttf-tr">❦</span>
+        <span class="ttf-corner ttf-bl">❦</span>
+        <span class="ttf-corner ttf-br">❦</span>
+        <span class="ttf-stamp">ANNO 1816 · ARCHIV</span>
+      `;
+      document.body.appendChild(frame);
+    }
+
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.className = 'timetravel-banner';
+      banner.setAttribute('role', 'status');
+      banner.innerHTML = `
+        <div class="timetravel-banner-text">
+          <span class="timetravel-badge">ANNO 1816</span>
+          <span><strong>Historische Chronik-Ansicht</strong> · Damals begann alles mit 8 bis 10 Bläsern in Riezlern.</span>
+        </div>
+        <button type="button" class="timetravel-close-btn">Zurück ins Heute</button>
+      `;
+      banner.querySelector('.timetravel-close-btn')?.addEventListener('click', stopTimeTravel);
+      document.body.appendChild(banner);
+    }
+  }
+
+  function startTimeTravel() {
+    clearWarp();
+    const preload = new Image();
+    preload.src = historicSrc;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      mountArchiveLook();
+      return;
+    }
+
+    const startYear = new Date().getFullYear();
+    const targetYear = 1816;
+    const duration = 1150;
+
+    warp = document.createElement('div');
+    warp.className = 'timetravel-warp';
+    warp.setAttribute('aria-hidden', 'true');
+    warp.innerHTML = `
+      <div class="timetravel-warp-inner">
+        <div class="timetravel-warp-label">✦ Zeitreise ins Kleinwalsertal ✦</div>
+        <div class="timetravel-warp-year">${startYear}</div>
+        <div class="timetravel-warp-sub">Rückspulen in die Gründungszeit …</div>
+      </div>
+    `;
+    document.body.appendChild(warp);
+
+    const yearEl = warp.querySelector('.timetravel-warp-year');
+    const subEl = warp.querySelector('.timetravel-warp-sub');
+    const t0 = performance.now();
+
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const currentYear = Math.round(startYear - (startYear - targetYear) * eased);
+      if (yearEl) yearEl.textContent = String(currentYear);
+
+      if (p < 1) {
+        warpRaf = requestAnimationFrame(tick);
+      } else {
+        if (yearEl) yearEl.textContent = '1816';
+        if (subEl) subEl.textContent = 'Willkommen im Jahr 1816 · Riezlern';
+        mountArchiveLook();
+        warp.classList.add('is-flash');
+        warpTimeout = setTimeout(() => {
+          warp?.classList.add('is-leaving');
+          warpTimeout = setTimeout(clearWarp, 420);
+        }, 320);
+      }
+    }
+
+    warpRaf = requestAnimationFrame(tick);
+  }
+
+  btn.addEventListener('click', () => {
+    if (document.documentElement.classList.contains('time-travel-1816') || warp) {
+      stopTimeTravel();
+    } else {
+      startTimeTravel();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && (document.documentElement.classList.contains('time-travel-1816') || warp)) {
+      stopTimeTravel();
+    }
+  });
+}
+
 initLogoIntro();
 injectHeaderFooter();
 initLogoFloatingNotes();
 initHamburger();
 initActiveNav();
 initBirthdayPill();
+initTimeTravel1816();
 initConsentBanner();

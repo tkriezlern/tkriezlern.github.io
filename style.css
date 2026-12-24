@@ -407,14 +407,16 @@ nav {
 }
 .mobile-menu.open { display: flex; transform: translateY(0); opacity: 1; }
 .mobile-menu a {
-  color: rgba(255,255,255,0.85); text-decoration: none;
-  font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
-  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.07); transition: color 0.2s;
+  color: rgba(255,255,255,0.88); text-decoration: none;
+  font-size: 0.86rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.07); transition: color 0.2s;
 }
-.mobile-menu a:hover { color: var(--gold-light); }
+.mobile-menu a:hover,
+.mobile-menu a.active { color: var(--gold-light); }
 .mobile-menu .m-btn {
-  margin-top: 12px; background: var(--gold); color: var(--green-dark) !important;
-  padding: 14px; border-radius: 6px; text-align: center; border-bottom: none;
+  margin-top: 14px; background: var(--gold); color: var(--green-dark) !important;
+  padding: 12px 16px; border-radius: 6px; text-align: center; border-bottom: none;
+  font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em;
 }
 
 /* ══════════════════════════════
@@ -918,6 +920,9 @@ section > .kapellmeisterin-section { max-width: 100%; }
   font-size: clamp(1.15rem, 2vw, 1.55rem);
   line-height: 1.15;
   margin-bottom: 8px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .g-rueckblick-card p {
   display: -webkit-box;
@@ -928,6 +933,9 @@ section > .kapellmeisterin-section { max-width: 100%; }
   font-size: 0.82rem;
   line-height: 1.45;
   margin-bottom: 12px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .g-rueckblick-meta {
   display: flex;
@@ -1496,6 +1504,7 @@ html.time-travel-1816 .btn-insta:hover {
   top: 0;
 }
 .rueckblick-content {
+  min-width: 0;
   padding: 28px 30px;
   border-radius: var(--radius);
   background: var(--white);
@@ -1530,12 +1539,18 @@ html.time-travel-1816 .btn-insta:hover {
   line-height: 1.2;
   color: var(--green-dark);
   margin-bottom: 10px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .rueckblick-content p {
   color: var(--text-mid);
   line-height: 1.75;
   font-size: 0.9rem;
   margin-bottom: 18px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .rueckblick-links {
   display: flex;
@@ -1594,15 +1609,19 @@ html.time-travel-1816 .btn-insta:hover {
 }
 .rueckblick-detail-shell {
   max-width: 760px;
+  min-width: 0;
   margin: 0 auto;
 }
 .rueckblick-detail-header { max-width: none; }
 .rueckblick-detail-header h1 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-size: clamp(1.75rem, 6vw, 3.4rem);
   color: var(--green-dark);
   line-height: 1.12;
   margin: 8px 0 14px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .rueckblick-detail-date {
   color: var(--gold);
@@ -1644,6 +1663,9 @@ html.time-travel-1816 .btn-insta:hover {
 .rueckblick-detail-text {
   display: flow-root; /* schließt umflossene Bilder ein */
   margin-bottom: 42px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 .artikel-text.rueckblick-detail-text p { max-width: none; }
 .rueckblick-detail-text ul,
@@ -1851,7 +1873,7 @@ html.time-travel-1816 .btn-insta:hover {
 @media (max-width: 800px) {
   .rueckblicke-timeline { gap: 30px; }
   .rueckblick-item {
-    grid-template-columns: minmax(120px, 42%) 1fr;
+    grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
     grid-template-areas:
       "year year"
       "image content";
@@ -1878,8 +1900,12 @@ html.time-travel-1816 .btn-insta:hover {
   .rueckblick-image-link img { min-height: 160px; }
   .rueckblick-content {
     grid-area: content;
-    padding: 20px;
+    min-width: 0;
+    padding: 16px;
     border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .rueckblick-content h3 {
+    font-size: clamp(1.1rem, 4.4vw, 1.45rem);
   }
   .rueckblick-content > p {
     display: -webkit-box;
