@@ -22,7 +22,7 @@ import {
   saveAbsenceBatch,
   updateMyProfile,
   verifyLoginCode,
-} from './intern-api.js';
+} from './intern-api.js?v=20261223';
 
 let _me = null;
 let _events = [];
