@@ -68,6 +68,7 @@ function renderHeroTermine(termine) {
     const el = document.createElement('a');
     el.className = 'hero-termin';
     el.href = `termine.html#${encodeURIComponent(terminElementId(t))}`;
+    el.draggable = false;
     el.innerHTML = `
       <div class="ht-date"><div class="ht-day">${day}</div><div class="ht-month">${month}</div></div>
       <!-- <div class="ht-divider"></div> -->
@@ -77,6 +78,68 @@ function renderHeroTermine(termine) {
       </div>`;
     list.appendChild(el);
   });
+
+  initHeroTermineDrag(list);
+}
+
+// Ermöglicht Ziehen mit der Maus & horizontales Scrollen per Mausrad trotz Links (ohne Scrollbar)
+function initHeroTermineDrag(list) {
+  if (list.dataset.dragInit) return;
+  list.dataset.dragInit = '1';
+
+  let isDown = false;
+  let dragged = false;
+  let startX = 0;
+  let startScroll = 0;
+
+  list.addEventListener('dragstart', e => e.preventDefault());
+
+  list.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (list.scrollWidth <= list.clientWidth + 2) return;
+    isDown = true;
+    dragged = false;
+    startX = e.clientX;
+    startScroll = list.scrollLeft;
+    list.classList.add('is-dragging');
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!isDown) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 5) dragged = true;
+    if (dragged) {
+      list.scrollLeft = startScroll - dx;
+    }
+  });
+
+  function endDrag() {
+    if (!isDown) return;
+    isDown = false;
+    list.classList.remove('is-dragging');
+    if (dragged) {
+      const suppressClick = ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      list.addEventListener('click', suppressClick, { capture: true, once: true });
+      setTimeout(() => list.removeEventListener('click', suppressClick, { capture: true }), 80);
+    }
+  }
+
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Mausrad über der Terminleiste scrollt horizontal, wenn Überlauf vorhanden ist
+  list.addEventListener('wheel', e => {
+    if (list.scrollWidth <= list.clientWidth + 2) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const atLeft = list.scrollLeft <= 0 && e.deltaY < 0;
+    const atRight = list.scrollLeft + list.clientWidth >= list.scrollWidth - 1 && e.deltaY > 0;
+    if (atLeft || atRight) return;
+    e.preventDefault();
+    list.scrollLeft += e.deltaY;
+  }, { passive: false });
 }
 
 function renderTerminePage(termine, filter = 'all') {

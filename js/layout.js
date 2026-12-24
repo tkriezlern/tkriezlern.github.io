@@ -2,10 +2,11 @@
 // Menüpunkte und Fußzeile hier ändern, dann gelten sie überall.
 
 import { initConsentBanner, openConsentBanner } from './consent.js';
+import { createAnimatedLogoSvg, initLogoFloatingNotes, initLogoIntro } from './logo-anim.js';
 
 const HEADER_HTML = `<nav>
   <a class="nav-logo" href="index.html" aria-label="Trachtenkapelle Riezlern – Startseite">
-    <img src="images/logo-gold.svg" alt="Trachtenkapelle Riezlern" class="nav-logo-img" />
+    ${createAnimatedLogoSvg('nav-logo-img')}
   </a>
   <ul class="nav-links">
     <li><a href="index.html">Startseite</a></li>
@@ -17,7 +18,18 @@ const HEADER_HTML = `<nav>
     <li><a href="kontakt.html" class="nav-btn">Kontakt</a></li>
   </ul>
   <button class="nav-hamburger" id="hamburger" aria-label="Menü öffnen" aria-expanded="false">
-    <span></span><span></span><span></span>
+    <span class="nh-line"></span>
+    <span class="nh-line"></span>
+    <span class="nh-line"></span>
+    <span class="nh-line"></span>
+    <span class="nh-line"></span>
+    <svg class="nh-bassclef" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="6.2" cy="8.2" r="2.2" fill="currentColor" />
+      <path d="M5.4 8.2 C5.4 4.2, 9.4 2.8, 12.6 4.4 C15.6 5.9, 15.8 10.6, 13.4 14.2 C11.4 17.2, 8.2 19.2, 4.4 20.8"
+            stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      <circle cx="19.2" cy="6.2" r="1.45" fill="currentColor" />
+      <circle cx="19.2" cy="11.2" r="1.45" fill="currentColor" />
+    </svg>
   </button>
 </nav>
 
@@ -136,7 +148,9 @@ function initBirthdayPill() {
   update();
 }
 
+initLogoIntro();
 injectHeaderFooter();
+initLogoFloatingNotes();
 initHamburger();
 initActiveNav();
 initBirthdayPill();
