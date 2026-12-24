@@ -46,7 +46,7 @@
         </svg>
       </div>
       <div class="hero-eyebrow">Seit 1816 · Riezlern, Kleinwalsertal</div>
-      <h1><span class="zaema-font">Zääma</span><span class="zaema-font" style="font-size:0.65em; display: block;">Musiziira</span></h1>
+      <h1 id="zaemaHeadline" class="zaema-clickable" role="button" tabindex="0" title="Klicken für einen Takt Musik"><span class="zaema-font">Zääma</span><span class="zaema-font" style="font-size:0.65em; display: block;">Musiziira</span></h1>
       <p class="hero-sub">Trachtenkapelle Riezlern</p>
       <!-- <p class="hero-tagline">Die Musik ist die einzige Sprache ohne Worte.</p> -->
       <!-- <a href="geburtstagsfest.html" class="hero-birthday-banner">
@@ -146,7 +146,11 @@
 <!-- STATS -->
 <div class="stats-strip">
   <div class="stats-inner">
-    <div class="stat-item"><div class="stat-number">1816</div><div class="stat-label">Gegründet</div></div>
+    <div class="stat-item">
+      <div class="stat-number">1816</div>
+      <div class="stat-label">Gegründet</div>
+      <button type="button" class="stat-timetravel-btn" id="timeTravelBtn">Zeitreise …</button>
+    </div>
     <div class="stat-item"><div class="stat-number">200+</div><div class="stat-label">Jahre Tradition</div></div>
     <div class="stat-item"><div class="stat-number">50+</div><div class="stat-label">Aktive Mitglieder</div></div>
     <div class="stat-item"><div class="stat-number">∞</div><div class="stat-label">Leidenschaft</div></div>
