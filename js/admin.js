@@ -25,7 +25,7 @@ import {
   getRoleLabel,
   logout,
   resetDemoState,
-} from './intern-api.js';
+} from './intern-api.js?v=20261223';
 
 let _me = null;
 let _data = null;
