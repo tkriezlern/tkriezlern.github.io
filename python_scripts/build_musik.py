@@ -50,7 +50,24 @@ MONTHS_DE = [
 MAPPEN = [
     (2, "Marschbuch", "Märsche und Ausrückungen"),
     (5, "Konzertmappe", "Sommerkonzerte und laufendes Repertoire"),
-    (13, "Jahreskonzert", "Konzertprogramm für das Jahreskonzert 2026"),
+]
+
+KONZERTE = [
+    (85, "2026", "Der große Traum", "Jahreskonzert am 25. April 2026", "2026_jahreskonzert_traum"),
+    (84, "2025", "Fantasie", "Jahreskonzert am 10. Mai 2025", "2025_konzert_fantasie"),
+    (83, "2024", "Momentaufnahmen", "Jahreskonzert am 4. Mai 2024", "2024_jahreskonzert_momentaufnahmen"),
+    (82, "2023", "Sommernachtskonzert", "Sommernachtskonzert am 17. Juni 2023", "2023_sommernachtskonzert"),
+    (71, "2020", "75 Jahre Frieden", "Jahreskonzert 2020", "2020_75_jahre_frieden"),
+    (61, "2019", "Die 4 Elemente", "Jahreskonzert am 15. Juni 2019", "2019_vier_elemente"),
+    (52, "2018", "konTAKTaufnahme", "Jahreskonzert am 5. Mai 2018", "2018_kontaktaufnahme"),
+    (40, "2017", "Let's Dance", "Jahreskonzert am 10. Juni 2017", "2017_lets_dance"),
+    (81, "2015", "Der Traum vom Fliegen", "Jahreskonzert am 2. Mai 2015", "2015_traum_vom_fliegen"),
+]
+
+ADVENTSKONZERTE = [
+    ("mappe-13", "2026", "Adventskonzert 2026", "Adventskonzert am 29. November 2026 (Mappe 13)", "2026_adventskonzert"),
+    ("konzert-86", "2025", "Adventskonzert 2025", "Adventskonzert am 30. November 2025", "2025_adventskonzert"),
+    ("konzert-87", "2024", "Adventskonzert 2024", "Adventskonzert am 1. Dezember 2024", None),
 ]
 
 
@@ -81,6 +98,33 @@ def load_mappe(conn, nr_mappe):
         ORDER BY mm.PositionsNr;
     """
     return [dict(row) for row in conn.execute(query, (nr_mappe,))]
+
+
+def load_konzert(conn, konzert_id):
+    query = """
+        SELECT
+            MIN(km.ReihenfolgeID) AS raw_pos,
+            ms.TITEL AS titel,
+            ma.Art AS art,
+            komponist.Komponist AS komponist,
+            arrangeur.Arrangeur AS arrangeur,
+            CASE
+                WHEN ms.Ablage IS NULL THEN ''
+                ELSE CAST(CAST(ms.Ablage AS INTEGER) AS TEXT)
+            END AS ablage
+        FROM "tblKonzert-Musikstücke" AS km
+        JOIN tblMusikstücke AS ms ON km.TitelID = ms.ID
+        LEFT JOIN tblMusikart AS ma ON ms.Musikart = ma.ID
+        LEFT JOIN tblKomponist AS komponist ON ms.Komponist = komponist.ID
+        LEFT JOIN tblArrangeur AS arrangeur ON ms.Arrangeur = arrangeur.ID
+        WHERE km.KonzertID = ?
+        GROUP BY ms.ID
+        ORDER BY raw_pos;
+    """
+    rows = [dict(row) for row in conn.execute(query, (konzert_id,))]
+    for pos, row in enumerate(rows, start=1):
+        row["position"] = pos
+    return rows
 
 
 def render_table(rows):
@@ -139,8 +183,103 @@ def render_pdf_links():
     </div>"""
 
 
-def render_page(mappen_data, generated_at):
+def render_konzert_group(group_id, group_title, section_label, description, items):
     nav_cards = "\n".join(
+        f"""
+        <button
+          class="musik-set-card musik-konzert-card"
+          id="{esc(group_id)}-tab-{esc(key)}"
+          type="button"
+          role="tab"
+          aria-selected="{'true' if index == 0 else 'false'}"
+          aria-controls="{esc(group_id)}-{esc(key)}"
+          data-musik-tab="{esc(group_id)}-{esc(key)}">
+          <strong>{esc(jahr)}</strong>
+        </button>"""
+        for index, (key, jahr, titel, _, _, rows) in enumerate(items)
+    )
+
+    sections = "\n".join(
+        f"""
+        <section
+          class="musik-set-section"
+          id="{esc(group_id)}-{esc(key)}"
+          role="tabpanel"
+          aria-labelledby="{esc(group_id)}-tab-{esc(key)}"
+          {'hidden' if index != 0 else ''}>
+          <div class="musik-set-heading">
+            <div>
+              <div class="section-label">Konzert {esc(jahr)}</div>
+              <h2>{esc(titel)}</h2>
+              <p>{esc(beschreibung)}{(f' · <a class="musik-rueckblick-link" href="rueckblick.html?id={esc(rueckblick_id)}">Zum Rückblick →</a>' if rueckblick_id else '')}</p>
+            </div>
+            <div class="musik-set-total">{len(rows)} Stücke</div>
+          </div>
+          {render_table(rows)}
+        </section>"""
+        for index, (key, jahr, titel, beschreibung, rueckblick_id, rows) in enumerate(items)
+    )
+
+    nav_card = f"""
+        <button
+          class="musik-set-card"
+          id="mappe-tab-{esc(group_id)}"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="mappe-{esc(group_id)}"
+          data-musik-tab="mappe-{esc(group_id)}">
+          <span class="musik-set-count">{len(items)}</span>
+          <span>
+            <strong>{esc(group_title)}</strong>
+          </span>
+        </button>"""
+
+    panel_section = f"""
+        <section
+          class="musik-set-section"
+          id="mappe-{esc(group_id)}"
+          role="tabpanel"
+          aria-labelledby="mappe-tab-{esc(group_id)}"
+          hidden>
+          <div class="musik-set-heading">
+            <div>
+              <div class="section-label">{esc(section_label)}</div>
+              <h2>{esc(group_title)}</h2>
+              <p>{esc(description)}</p>
+            </div>
+            <div class="musik-set-total">{len(items)} Konzerte</div>
+          </div>
+          <div class="musik-konzerte-block">
+            <div class="musik-tab-group" data-musik-group="{esc(group_id)}">
+              <div class="musik-set-nav musik-konzert-nav" role="tablist" aria-label="{esc(group_title)}">
+                {nav_cards}
+              </div>
+              {sections}
+            </div>
+          </div>
+        </section>"""
+
+    return nav_card, panel_section
+
+
+def render_page(mappen_data, konzerte_data, advent_data, generated_at):
+    jahres_nav, jahres_sec = render_konzert_group(
+        "jahreskonzert",
+        "Jahreskonzerte",
+        "Archiv 2015–2026",
+        "Alle gespielten Konzertprogramme nach Jahren – inklusive Ablage-Nummern im Notenarchiv.",
+        [(str(kid), jahr, titel, beschreibung, rid, rows) for kid, jahr, titel, beschreibung, rid, rows in konzerte_data],
+    )
+    advent_nav, advent_sec = render_konzert_group(
+        "adventskonzert",
+        "Adventskonzerte",
+        "Archiv 2024–2026",
+        "Alle gespielten Adventskonzert-Programme – inklusive Ablage-Nummern im Notenarchiv.",
+        advent_data,
+    )
+
+    nav_items = [
         f"""
         <button
           class="musik-set-card"
@@ -156,9 +295,10 @@ def render_page(mappen_data, generated_at):
           </span>
         </button>"""
         for index, (nr, title, description, rows) in enumerate(mappen_data)
-    )
+    ]
+    nav_items.extend([jahres_nav, advent_nav])
 
-    sections = "\n".join(
+    section_items = [
         f"""
         <section
           class="musik-set-section"
@@ -177,7 +317,11 @@ def render_page(mappen_data, generated_at):
           {render_table(rows)}
         </section>"""
         for index, (nr, title, description, rows) in enumerate(mappen_data)
-    )
+    ]
+    section_items.extend([jahres_sec, advent_sec])
+
+    nav_cards = "\n".join(nav_items)
+    sections = "\n".join(section_items)
 
     return f"""<!DOCTYPE html>
 <html lang="de">
@@ -207,11 +351,13 @@ def render_page(mappen_data, generated_at):
     {render_pdf_links().replace(chr(10), chr(10) + "    ")}
   </div>
 
-  <div class="musik-set-nav" role="tablist" aria-label="Musikmappen">
-    {nav_cards}
-  </div>
+  <div class="musik-tab-group" data-musik-group="mappen">
+    <div class="musik-set-nav" role="tablist" aria-label="Musikmappen">
+      {nav_cards}
+    </div>
 
-  {sections}
+    {sections}
+  </div>
 </section>
 
 <div id="site-footer"></div>
@@ -329,17 +475,28 @@ def build(db_path=DEFAULT_DB, out_path=DEFAULT_OUT, pdfs="auto"):
             (nr, title, description, load_mappe(conn, nr))
             for nr, title, description in MAPPEN
         ]
+        konzerte_data = [
+            (kid, jahr, titel, beschreibung, rueckblick_id, load_konzert(conn, kid))
+            for kid, jahr, titel, beschreibung, rueckblick_id in KONZERTE
+        ]
+        advent_data = []
+        for source, jahr, titel, beschreibung, rueckblick_id in ADVENTSKONZERTE:
+            kind, raw_id = source.split("-", 1)
+            rows = load_mappe(conn, int(raw_id)) if kind == "mappe" else load_konzert(conn, int(raw_id))
+            advent_data.append((source, jahr, titel, beschreibung, rueckblick_id, rows))
 
     changed_at = db_changed_at(db_path)
     generated_at = changed_at.strftime("%d.%m.%Y")
-    html_text = render_page(mappen_data, generated_at)
+    html_text = render_page(mappen_data, konzerte_data, advent_data, generated_at)
     out_path.write_text(html_text, encoding="utf-8")
 
     create_pdf_csvs(mappen_data)
     build_pdfs(pdfs, changed_at)
 
     total = sum(len(rows) for _, _, _, rows in mappen_data)
-    print(f"✅ {total} Stücke aus {len(MAPPEN)} Mappen → {out_path}")
+    total_konzerte = sum(len(rows) for _, _, _, _, _, rows in konzerte_data)
+    total_advent = sum(len(rows) for _, _, _, _, _, rows in advent_data)
+    print(f"✅ {total} Stücke aus {len(MAPPEN)} Mappen + {total_konzerte} Jahreskonzert-Stücke ({len(KONZERTE)} Konzerte) + {total_advent} Adventskonzert-Stücke ({len(ADVENTSKONZERTE)} Konzerte) → {out_path}")
 
 
 def main():
