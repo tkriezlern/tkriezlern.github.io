@@ -1,31 +1,48 @@
 // Musikarchiv: Mappen als Reiter und sortierbare Tabellen.
 
 function initMusikTabs() {
-  const tabs = Array.from(document.querySelectorAll('[data-musik-tab]'));
-  if (!tabs.length) return;
+  const groups = Array.from(document.querySelectorAll('[data-musik-group]'));
+  const containers = groups.length ? groups : [document];
 
-  function activateTab(tab, updateHash = true) {
-    const panelId = tab.dataset.musikTab;
-    const panel = document.getElementById(panelId);
-    if (!panel) return;
+  containers.forEach(container => {
+    const tabs = Array.from(container.querySelectorAll('[data-musik-tab]'))
+      .filter(tab => !groups.length || tab.closest('[data-musik-group]') === container);
+    if (!tabs.length) return;
 
-    tabs.forEach(otherTab => {
-      const isActive = otherTab === tab;
-      otherTab.setAttribute('aria-selected', String(isActive));
-      otherTab.classList.toggle('is-active', isActive);
-      const otherPanel = document.getElementById(otherTab.dataset.musikTab);
-      if (otherPanel) otherPanel.hidden = !isActive;
+    function activateTab(tab, updateHash = true) {
+      const panelId = tab.dataset.musikTab;
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+
+      tabs.forEach(otherTab => {
+        const isActive = otherTab === tab;
+        otherTab.setAttribute('aria-selected', String(isActive));
+        otherTab.classList.toggle('is-active', isActive);
+        const otherPanel = document.getElementById(otherTab.dataset.musikTab);
+        if (otherPanel) otherPanel.hidden = !isActive;
+      });
+
+      if (updateHash) history.replaceState(null, '', `#${panelId}`);
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => activateTab(tab));
     });
 
-    if (updateHash) history.replaceState(null, '', `#${panelId}`);
-  }
+    const hashTab = tabs.find(tab => `#${tab.dataset.musikTab}` === window.location.hash);
+    const initialTab = hashTab || tabs[0];
+    activateTab(initialTab, false);
 
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => activateTab(tab));
+    // Falls ein innerer Jahres-Tab per Hash direkt angesprungen wird, auch den äußeren Jahreskonzert-Tab öffnen
+    if (hashTab) {
+      const parentPanel = hashTab.closest('.musik-set-section');
+      const outerPanel = parentPanel?.parentElement?.closest('[role="tabpanel"]');
+      if (outerPanel?.id) {
+        const outerTab = document.querySelector(`[data-musik-tab="${outerPanel.id}"]`);
+        outerTab?.click();
+      }
+    }
   });
-
-  const initialTab = tabs.find(tab => `#${tab.dataset.musikTab}` === window.location.hash) || tabs[0];
-  activateTab(initialTab, false);
 }
 
 function initMusikTables() {

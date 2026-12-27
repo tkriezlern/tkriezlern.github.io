@@ -2382,6 +2382,77 @@ html.time-travel-1816 .btn-insta:hover {
   margin: 36px auto 0;
   padding: 0 12px;
 }
+.musik-konzerte-block {
+  margin-top: 8px;
+}
+.musik-konzerte-header {
+  margin-bottom: 20px;
+}
+.musik-konzerte-header h3 {
+  color: var(--green-dark);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  line-height: 1.15;
+}
+.musik-konzerte-header p {
+  color: var(--text-mid);
+  margin-top: 6px;
+}
+.musik-konzert-nav {
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 8px;
+  margin-top: 4px;
+  padding: 0;
+}
+.musik-konzert-card {
+  padding: 7px 15px;
+  gap: 0;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 1px solid rgba(26, 58, 34, 0.16);
+}
+.musik-konzert-card:hover {
+  background: rgba(201, 168, 76, 0.16);
+  border-color: rgba(201, 168, 76, 0.55);
+}
+.musik-konzert-card.is-active {
+  background: linear-gradient(var(--gold-light), var(--gold));
+  border-color: var(--gold);
+}
+.musik-konzert-card strong {
+  font-size: 0.88rem;
+  margin-bottom: 0;
+}
+.musik-konzerte-block .musik-set-section {
+  margin-top: 16px;
+  background: var(--cream);
+  border: 1px solid rgba(26, 58, 34, 0.10);
+  box-shadow: none;
+  padding: 22px 24px;
+}
+.musik-konzerte-block .musik-set-heading {
+  margin-bottom: 16px;
+}
+.musik-konzerte-block .musik-set-heading h2 {
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+}
+.musik-konzerte-block .musik-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.65);
+}
+.musik-konzerte-block .musik-set-total {
+  background: var(--white);
+}
+.musik-rueckblick-link {
+  color: var(--green-mid);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.musik-rueckblick-link:hover {
+  color: var(--gold);
+  text-decoration: underline;
+}
 .musik-set-card {
   display: flex;
   align-items: center;
@@ -2569,6 +2640,8 @@ html.time-travel-1816 .btn-insta:hover {
     /* padding-bottom: 4px; */
     -webkit-overflow-scrolling: touch;
   }
+  .musik-konzert-nav { flex-wrap: nowrap; }
+  .musik-konzert-card { flex: 0 0 auto; }
   .musik-set-count { display: none; }
   /* .musik-set-card { flex: 0 0 min(82vw, 320px); } */
   /* .musik-set-section { padding: 24px; } */
