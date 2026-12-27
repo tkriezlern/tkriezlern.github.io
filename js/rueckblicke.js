@@ -124,32 +124,39 @@ function renderRueckblickTimeline(timeline, items) {
 
 function initRueckblickeFilter(timeline, rueckblicke, kategorien) {
   const filters = document.getElementById('rueckblickeFilters');
-  const used = kategorien.filter(k => rueckblicke.some(r => r.kategorie === k));
+  const used = kategorien.filter(k =>
+    rueckblicke.some(r => r.kategorie === k || rueckblickTagList(r).includes(k))
+  );
+  const hasBilder = rueckblicke.some(r => r.bilder > 0);
+  const filterKeys = ['', ...used, ...(hasBilder ? ['Bilder'] : [])];
 
-  function apply(kategorie) {
+  function apply(filter) {
     filters.querySelectorAll('.filter-btn').forEach(btn => {
-      const active = btn.dataset.filter === kategorie;
+      const active = btn.dataset.filter === filter;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active);
     });
-    renderRueckblickTimeline(timeline, kategorie
-      ? rueckblicke.filter(r => r.kategorie === kategorie)
-      : rueckblicke);
+    const items = filter === 'Bilder'
+      ? rueckblicke.filter(r => r.bilder > 0)
+      : filter
+        ? rueckblicke.filter(r => r.kategorie === filter || rueckblickTagList(r).includes(filter))
+        : rueckblicke;
+    renderRueckblickTimeline(timeline, items);
   }
 
-  filters.innerHTML = ['', ...used].map(k =>
+  filters.innerHTML = filterKeys.map(k =>
     `<button class="filter-btn" type="button" data-filter="${escapeHtml(k)}">${escapeHtml(k || 'Alle')}</button>`
   ).join('');
   filters.addEventListener('click', e => {
     const btn = e.target.closest('.filter-btn');
     if (!btn) return;
-    const kategorie = btn.dataset.filter;
+    const filter = btn.dataset.filter;
     // Auswahl in der Adresse merken, damit „Zurück“ und geteilte Links funktionieren.
-    history.replaceState(null, '', kategorie ? `#${encodeURIComponent(kategorie)}` : location.pathname);
-    apply(kategorie);
+    history.replaceState(null, '', filter ? `#${encodeURIComponent(filter)}` : location.pathname);
+    apply(filter);
   });
 
-  apply(used.find(k => `#${encodeURIComponent(k)}` === location.hash) || '');
+  apply(filterKeys.slice(1).find(k => `#${encodeURIComponent(k)}` === location.hash) || '');
 }
 
 async function initRueckblicke() {
