@@ -10,3 +10,8 @@ Lang hat es gedauert, doch jetzt ist es soweit. Wir haben es endlich geschafft u
 Es war wirklich der Wahnsinn – vier Tage Ausnahmezustand im ganzen Kleinwalsertal! Wir sind sehr stolz und dankbar, dass alles so gut geklappt hat. Selbst Petrus war uns wohl gesonnen. Wir hoffen es hat Euch genauso gut gefallen wie uns und dass Euch unser Bezirksmusikfest noch lange in (positiver) Erinnerung bleibt!
 
 Uns bleibt nur noch, DANKE! zu sagen. Herzlichen Dank an alle, die uns oder mit uns, für uns, vor, während und nach dem Fest gefeiert, musiziert, gefestet, geholfen, getanzt, gegessen, getrunken, aufgebaut, abgebaut, gekocht, getragen, kassiert, gezapft, auf Bierbänken gehüpft, marschiert, unterstützt, gegrölt, abgeräumt, Werbung gemacht, gefahren, gesungen, gelaufen, bewertet, gelacht, fotografiert, gefilmt, den Regen gestoppt, geputzt, geschwitzt, gearbeitet, genossen, wenig geschlafen, geschleppt, gehämmert, gesägt, gemalt, geschrieben, geliked & geteilt, gestaunt, gefragt, eingeschenkt, verkauft, gebacken, …. haben. Alle ZÄÄMA! haben das Motto zum Leben erweckt und das Bezirksmusikfest zu dem gemacht, was es war – ein unglaubliches und unvergessliches Fest!
+
+## Videos
+
+- [ZÄÄMA! – Recap vom Fest (YouTube)](https://www.youtube.com/watch?v=st-7rE-A08E)
+- [ZÄÄMA! – Zeltaufbau (YouTube)](https://www.youtube.com/watch?v=K993GHDNNG4)

@@ -31,7 +31,7 @@ from urllib.parse import quote, unquote
 from markdown_it import MarkdownIt
 
 # Reihenfolge = Reihenfolge der Filter-Buttons auf der Website.
-KATEGORIEN = ["Konzerte", "Feste", "Ausflüge", "Vereinsleben"]
+KATEGORIEN = ["Konzerte", "Sommerkonzerte", "Feste", "Ausflüge", "Vereinsleben"]
 
 PFLICHTFELDER = ["titel", "datum", "kategorie"]
 FELDER = PFLICHTFELDER + ["tags", "beschreibung", "detailbild", "status"]
@@ -252,7 +252,7 @@ def baue_rueckblick(ordner):
         **gemeinsam,
         "beschreibung": kopf.get("beschreibung") or kuerze(teaser),
         "cover": cover or next(iter(im_text + galerie), detailbild),
-        "bilder": len(galerie) + len(im_text),
+        "bilder": len(galerie),
     }
     detail = {
         **gemeinsam,

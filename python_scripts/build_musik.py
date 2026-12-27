@@ -67,7 +67,7 @@ KONZERTE = [
 ADVENTSKONZERTE = [
     ("mappe-13", "2026", "Adventskonzert 2026", "Adventskonzert am 29. November 2026 (Mappe 13)", "2026_adventskonzert"),
     ("konzert-86", "2025", "Adventskonzert 2025", "Adventskonzert am 30. November 2025", "2025_adventskonzert"),
-    ("konzert-87", "2024", "Adventskonzert 2024", "Adventskonzert am 1. Dezember 2024", None),
+    ("konzert-87", "2024", "Adventskonzert 2024", "Adventskonzert am 15. Dezember 2024", "2024_adventskonzert"),
 ]
 
 

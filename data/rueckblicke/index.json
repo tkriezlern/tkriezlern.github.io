@@ -1,6 +1,7 @@
 {
   "kategorien": [
     "Konzerte",
+    "Sommerkonzerte",
     "Feste",
     "Ausflüge",
     "Vereinsleben"
@@ -14,7 +15,7 @@
       "tags": [],
       "beschreibung": "Adventskonzert mit der Trachtenkapelle Riezlern, der Chorgemeinschaft und dem Kinderchor Kleinwalsertal",
       "cover": "bilder/ADV_00.jpg",
-      "bilder": 10
+      "bilder": 7
     },
     {
       "ordner": "2026_210_jahre",
@@ -36,7 +37,7 @@
       ],
       "beschreibung": "Unser Jahreskonzert 2026 unter dem Motto „Der große Traum“.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
     },
     {
       "ordner": "2026_ehrung",
@@ -73,7 +74,19 @@
       ],
       "beschreibung": "Fantasie Jahreskonzert 2025.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
+    },
+    {
+      "ordner": "2024_adventskonzert",
+      "titel": "Adventskonzert 2024",
+      "datum": "2024-12-15",
+      "kategorie": "Konzerte",
+      "tags": [
+        "Advent"
+      ],
+      "beschreibung": "Stimmungsvolles Adventskonzert in der Pfarrkirche Riezlern unter dem Zeichen der Stille – mit der WAJUBA und Harfenklängen.",
+      "cover": "cover.jpg",
+      "bilder": 0
     },
     {
       "ordner": "2024_jahreskonzert_momentaufnahmen",
@@ -85,6 +98,18 @@
       ],
       "beschreibung": "Momentaufnahmen an unserem Jahreskonzert 2024.",
       "cover": "cover.jpg",
+      "bilder": 0
+    },
+    {
+      "ordner": "2023_ausflug_chiemsee",
+      "titel": "Musikerausflug ins Chiemgau",
+      "datum": "2023-07-14",
+      "kategorie": "Ausflüge",
+      "tags": [
+        "Musikausflug"
+      ],
+      "beschreibung": "Drei Tage Gemeinschaft, Blasmusik und Ausflüge rund um Marquartstein, Schleching, Berchtesgaden und Bad Tölz.",
+      "cover": "cover.jpg",
       "bilder": 2
     },
     {
@@ -95,7 +120,7 @@
       "tags": [],
       "beschreibung": "Open-Air-Sommernachtskonzert der Trachtenkapelle Riezlern am 17. Juni 2023 im Kurpark Riezlern.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
     },
     {
       "ordner": "2023_fotoshooting_kanzelwand",
@@ -108,6 +133,18 @@
       "beschreibung": "Neue Bilder der Trachtenkapelle vor der Kulisse der Kanzelwand.",
       "cover": "cover.jpg",
       "bilder": 5
+    },
+    {
+      "ordner": "2022_adventskonzert",
+      "titel": "Adventskonzert 2022",
+      "datum": "2022-12-18",
+      "kategorie": "Konzerte",
+      "tags": [
+        "Advent"
+      ],
+      "beschreibung": "Nach zweijähriger Pause erfüllten besinnliche Klänge, Harfenmusik und Texte von Pfarrer Edwin Matt wieder die Pfarrkirche Riezlern.",
+      "cover": "cover.jpg",
+      "bilder": 0
     },
     {
       "ordner": "2022_wunschkonzert",
@@ -138,7 +175,7 @@
       "tags": [],
       "beschreibung": "Ein Rückblick auf den Tag der Blasmusik.",
       "cover": "cover.jpg",
-      "bilder": 0
+      "bilder": 11
     },
     {
       "ordner": "2020_75_jahre_frieden",
@@ -152,17 +189,27 @@
       "status": "abgesagt",
       "beschreibung": "Aufgrund der Corona Pandemie musste das Konzert abgesagt werden.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
     },
     {
       "ordner": "2020_sommerkonzerte",
       "titel": "Sommerkonzerte 2020",
       "datum": "2020",
-      "kategorie": "Konzerte",
-      "tags": [
-        "Sommerkonzerte"
-      ],
+      "kategorie": "Sommerkonzerte",
+      "tags": [],
       "beschreibung": "Bilder und Eindrücke aus den Sommerkonzerten.",
+      "cover": "cover.jpg",
+      "bilder": 8
+    },
+    {
+      "ordner": "2019_tag_der_blasmusik",
+      "titel": "Tag der Blasmusik 2019",
+      "datum": "2019-08-15",
+      "kategorie": "Vereinsleben",
+      "tags": [
+        "Tag der Blasmusik"
+      ],
+      "beschreibung": "Von früh morgens in Unterwestegg bis zum Ausklang in der Außerschwende – ein voller Tag Marschmusik durch Riezlern.",
       "cover": "cover.jpg",
       "bilder": 0
     },
@@ -176,7 +223,7 @@
       ],
       "beschreibung": "Ein Konzertprogramm rund um die vier Elemente.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
     },
     {
       "ordner": "2019_kinderkonzert",
@@ -191,6 +238,54 @@
       "bilder": 0
     },
     {
+      "ordner": "2019_adventskonzert",
+      "titel": "Macht hoch die Tür – Adventskonzert 2019",
+      "datum": "2019",
+      "kategorie": "Konzerte",
+      "tags": [
+        "Advent"
+      ],
+      "beschreibung": "Konzertplakat zum Adventskonzert 2019 der Trachtenkapelle Riezlern.",
+      "cover": "cover.jpg",
+      "bilder": 0
+    },
+    {
+      "ordner": "2018_musikausflug_bayreuth",
+      "titel": "Musikausflug nach Bayreuth",
+      "datum": "2018-10-26",
+      "kategorie": "Ausflüge",
+      "tags": [
+        "Musikausflug"
+      ],
+      "beschreibung": "Überraschungsausflug nach Treppendorf zu Thomann und nach Bayreuth – inklusive Festspielhaus, Maisel's Brauerei und Besuch bei Chun-Wen.",
+      "cover": "cover.jpg",
+      "bilder": 3
+    },
+    {
+      "ordner": "2018_dorfabend",
+      "titel": "Erster Riezler Dorfabend",
+      "datum": "2018-08-09",
+      "kategorie": "Feste",
+      "tags": [
+        "Dorfabend"
+      ],
+      "beschreibung": "Gelungene Premiere gemeinsam mit der Trachtengruppe Kleinwalsertal und Ehrung dreier 50-jähriger Ehrenmitglieder.",
+      "cover": "cover.jpg",
+      "bilder": 0
+    },
+    {
+      "ordner": "2018_mein_erstes_sommerkonzert",
+      "titel": "Mein erstes Sommerkonzert",
+      "datum": "2018-07-12",
+      "kategorie": "Vereinsleben",
+      "tags": [
+        "Sommerkonzerte"
+      ],
+      "beschreibung": "Ein persönlicher Erfahrungsbericht vom ersten Sommerkonzert am Gemeindeplatz – von der Probe bis zum Alphorn-Klang.",
+      "cover": "cover.jpg",
+      "bilder": 0
+    },
+    {
       "ordner": "2018_kontaktaufnahme",
       "titel": "konTAKTaufnahme",
       "datum": "2018-05-05",
@@ -200,7 +295,19 @@
       ],
       "beschreibung": "Ein Konzertabend unter dem Motto „konTAKTaufnahme“.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
+    },
+    {
+      "ordner": "2018_vereinsfest",
+      "titel": "Vereinsfest – Freizeit: Mach mit",
+      "datum": "2018",
+      "kategorie": "Vereinsleben",
+      "tags": [
+        "Vereinsfest"
+      ],
+      "beschreibung": "Gemeinsamer Infostand mit den Musikvereinen Hirschegg und Mittelberg im Walserhaus mit Hörproben und Mitmachaktionen.",
+      "cover": null,
+      "bilder": 0
     },
     {
       "ordner": "2018_alphornfestival",
@@ -224,7 +331,31 @@
       ],
       "beschreibung": "Ein Konzertabend mit tänzerischem Schwung.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
+    },
+    {
+      "ordner": "2016_die_jungen_wilden",
+      "titel": "Die Jungen Wilden – Besonderes Sommerkonzert",
+      "datum": "2016-09-01",
+      "kategorie": "Sommerkonzerte",
+      "tags": [
+        "Jugend"
+      ],
+      "beschreibung": "Unsere Nachwuchsmusiker im Kurpark sowie Verleihung der Jungmusikerleistungsabzeichen und Registerführerkurs-Urkunden.",
+      "cover": "cover.jpg",
+      "bilder": 3
+    },
+    {
+      "ordner": "2016_tag_der_blasmusik",
+      "titel": "Tag der Blasmusik 2016",
+      "datum": "2016-08-15",
+      "kategorie": "Vereinsleben",
+      "tags": [
+        "Tag der Blasmusik"
+      ],
+      "beschreibung": "Musikalisch Danke sagen am Feiertag Mariä Himmelfahrt – ab 7:30 Uhr durch alle Ortsteile von Riezlern.",
+      "cover": "cover.jpg",
+      "bilder": 29
     },
     {
       "ordner": "2016_euregio",
@@ -237,7 +368,7 @@
       ],
       "beschreibung": "Die Euregio via Salina nahm ihr diesjähriges Partner- und Sponsorentreffen zum Anlass, uns im Jubiläumsjahr ein besonderes Geschenk zu machen.",
       "cover": "cover.jpg",
-      "bilder": 1
+      "bilder": 0
     },
     {
       "ordner": "2016_bezirksmusikfest",
@@ -259,7 +390,7 @@
       ],
       "beschreibung": "Jahreskonzert der Trachtenkapelle Riezlern am 2. Mai 2015 unter dem Motto „Der Traum vom Fliegen“ im Walserhaus Hirschegg.",
       "cover": "cover.jpg",
-      "bilder": 2
+      "bilder": 0
     },
     {
       "ordner": "2015_fotoshooting_eberlehof",
@@ -281,7 +412,7 @@
       "tags": [],
       "beschreibung": "Bilder vom Bundesmusikfest in Wien.",
       "cover": "cover.jpg",
-      "bilder": 107
+      "bilder": 88
     },
     {
       "ordner": "2013_tag_der_blasmusik",
@@ -297,10 +428,8 @@
       "ordner": "2013_sommerkonzerte",
       "titel": "Sommerkonzerte 2013",
       "datum": "2013",
-      "kategorie": "Konzerte",
-      "tags": [
-        "Sommerkonzerte"
-      ],
+      "kategorie": "Sommerkonzerte",
+      "tags": [],
       "beschreibung": "Sommerliche Konzertmomente aus dem Jahr 2013.",
       "cover": "cover.jpg",
       "bilder": 65
@@ -313,7 +442,7 @@
       "tags": [],
       "beschreibung": "Bilder vom Musikfest in Lech.",
       "cover": "cover.jpg",
-      "bilder": 158
+      "bilder": 64
     },
     {
       "ordner": "2013_abend_am_broadway",

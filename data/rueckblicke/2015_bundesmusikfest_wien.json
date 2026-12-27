@@ -10,7 +10,6 @@
     {
       "titel": "Bilder",
       "bilder": [
-        "bilder/TU5A1536.JPG",
         "bilder/TU5A1539.JPG",
         "bilder/TU5A1542.JPG",
         "bilder/TU5A1543.JPG",
@@ -97,26 +96,8 @@
         "bilder/TU5A2120.JPG",
         "bilder/TU5A2121.JPG",
         "bilder/TU5A2122.JPG",
-        "bilder/TU5A2126.JPG",
-        "bilder/TU5A2129.JPG",
         "bilder/TU5A2130.JPG",
-        "bilder/TU5A2131.JPG",
-        "bilder/TU5A2132.JPG",
-        "bilder/TU5A2135.JPG",
-        "bilder/TU5A2142.JPG",
-        "bilder/TU5A2146.JPG",
-        "bilder/TU5A2149.JPG",
-        "bilder/TU5A2151.JPG",
-        "bilder/TU5A2155.JPG",
-        "bilder/TU5A2163.JPG",
-        "bilder/TU5A2164.JPG",
-        "bilder/TU5A2167.JPG",
-        "bilder/TU5A2168.JPG",
-        "bilder/TU5A2172.JPG",
-        "bilder/TU5A2174.JPG",
-        "bilder/TU5A2175.JPG",
-        "bilder/TU5A2179.JPG",
-        "bilder/TU5A2185.JPG"
+        "bilder/TU5A2135.JPG"
       ]
     }
   ]
