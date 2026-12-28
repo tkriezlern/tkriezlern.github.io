@@ -169,4 +169,4 @@ Bilder unter `Rueckblicke/` verkleinert GitHub nach dem Hochladen auch automatis
 
 ## Vereins-Cloud (Nextcloud)
 
-Die Anleitung zur Einrichtung, Ordnerstruktur (`Vorstand`, `Notenarchiv`, `Medien`), Desktop-/Handy-Apps und Admin-Pflege steht in [`NEXTCLOUD.md`](NEXTCLOUD.md).
+Die Einrichtung für Mitglieder & Vorstand (Browser, lokale Installation auf Windows/Mac, Handy-App) sowie Admin-Hinweise stehen kompakt in [`NEXTCLOUD.md`](NEXTCLOUD.md).
