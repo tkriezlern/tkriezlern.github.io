@@ -233,7 +233,7 @@ function renderEventList() {
 
         <div class="intern-event-actions">
           <button type="button" class="btn btn-outline-dark intern-btn-sm" data-action="detail" data-event-id="${escapeHtml(ev.id)}">Infos</button>
-          ${_me?.role === 'admin' && !ev.isCancelled ? `
+          ${(_me?.role === 'admin' || _me?.role === 'kapellmeister') && !ev.isCancelled ? `
             <a class="btn btn-outline-dark intern-btn-sm" href="admin.html?event=${encodeURIComponent(ev.id)}">Anwesenheit</a>
           ` : ''}
           ${ev.isCancelled ? '' : `
@@ -438,10 +438,11 @@ function renderAboAndProfile() {
     .join(', ');
 
   const cloudScope = getMemberCloudScope(_me);
+  const cloudGuideLink = `<a href="assets/Nextcloud_Anleitung.pdf" target="_blank" rel="noopener">Anleitung (PDF)</a>`;
   const cloudRowHtml = cloudScope === 'full'
-    ? `<dt>Vereins-Cloud</dt><dd>Freigeschaltet (<code>cloud.</code>)</dd>`
+    ? `<dt>Vereins-Cloud</dt><dd>Freigeschaltet (<code>cloud.</code>) · ${cloudGuideLink}</dd>`
     : cloudScope === 'media'
-      ? `<dt>Medien-Cloud</dt><dd>Freigeschaltet über Social Media (<code>media.</code>)</dd>`
+      ? `<dt>Medien-Cloud</dt><dd>Freigeschaltet über Social Media (<code>media.</code>) · ${cloudGuideLink}</dd>`
       : '';
 
   document.getElementById('profileDetails').innerHTML = `
@@ -498,9 +499,16 @@ async function renderAuthenticated() {
   const cloudScope = getMemberCloudScope(_me);
   const adminBtn = document.getElementById('adminLinkBtn');
   const cloudBtn = document.getElementById('cloudLinkBtn');
+  const cloudGuideBtn = document.getElementById('cloudGuideBtn');
 
-  adminBtn.hidden = _me.role !== 'admin';
+  adminBtn.hidden = _me.role !== 'admin' && _me.role !== 'kapellmeister';
+  if (_me.role === 'kapellmeister') {
+    adminBtn.textContent = 'Abwesenheiten & Anwesenheit';
+  } else {
+    adminBtn.textContent = 'Admin-Bereich';
+  }
   cloudBtn.hidden = cloudScope === 'none';
+  if (cloudGuideBtn) cloudGuideBtn.hidden = cloudScope === 'none';
   if (cloudScope === 'media') {
     cloudBtn.textContent = 'Medien-Cloud';
   } else if (cloudScope === 'full') {

@@ -162,6 +162,73 @@
         <div class="intern-card">
           <div class="intern-table-wrap" id="membersTableWrap"></div>
         </div>
+
+        <div class="intern-card" style="margin-top:20px;">
+          <h3 class="intern-subhead" style="font-size:1.05rem;margin-bottom:4px;">Rollen- &amp; Rechteübersicht</h3>
+          <p class="intern-muted" style="margin-bottom:14px;">Übersicht, welche Systemrollen und Zusatzfunktionen im Mitgliederportal und in der Vereins-Cloud freigeschaltet sind.</p>
+          <div class="intern-table-wrap">
+            <table class="intern-table">
+              <thead>
+                <tr>
+                  <th>Rolle / Funktion</th>
+                  <th>Probenplan &amp; Abmeldung</th>
+                  <th>Abwesenheiten einsehen</th>
+                  <th>Anwesenheit erfassen</th>
+                  <th>Nachrichten empfangen (optional)</th>
+                  <th>Termine, Regeln &amp; Mitglieder</th>
+                  <th>Cloud-Zugriff</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="intern-pill intern-pill-muted">Mitglied</span></td>
+                  <td>Eigener Plan &amp; Abmeldung</td>
+                  <td>Nein</td>
+                  <td>Nein</td>
+                  <td>Nur Push (eigener Plan)</td>
+                  <td>Nein</td>
+                  <td>Nein</td>
+                </tr>
+                <tr>
+                  <td><span class="intern-pill intern-pill-green">Registerführer</span></td>
+                  <td>Eigener Plan &amp; Abmeldung</td>
+                  <td>Eigenes Register</td>
+                  <td>Nein</td>
+                  <td>Eigenes Register (WhatsApp &amp; Push)</td>
+                  <td>Nein</td>
+                  <td>Nur bei Freigabe</td>
+                </tr>
+                <tr>
+                  <td><span class="intern-pill intern-pill-green">Kapellmeister</span></td>
+                  <td>Eigener Plan &amp; Abmeldung</td>
+                  <td><strong>Alle Register</strong></td>
+                  <td><strong>Ja (alle Termine)</strong></td>
+                  <td><strong>Alle Register (WhatsApp &amp; Push)</strong></td>
+                  <td>Nein</td>
+                  <td>Nur bei Freigabe</td>
+                </tr>
+                <tr>
+                  <td><span class="intern-pill intern-pill-gold">Administrator</span></td>
+                  <td>Eigener Plan &amp; Abmeldung</td>
+                  <td><strong>Alle Register</strong></td>
+                  <td><strong>Ja (alle Termine)</strong></td>
+                  <td><strong>Alle Register (WhatsApp &amp; Push)</strong></td>
+                  <td><strong>Vollzugriff</strong></td>
+                  <td><strong>Vereins-Cloud (voll)</strong></td>
+                </tr>
+                <tr>
+                  <td><span class="intern-pill intern-pill-gold">Tag: Social Media</span></td>
+                  <td>wie Hauptrolle</td>
+                  <td>wie Hauptrolle</td>
+                  <td>wie Hauptrolle</td>
+                  <td>wie Hauptrolle</td>
+                  <td>wie Hauptrolle</td>
+                  <td><strong>Medien-Cloud (<code>media.</code>)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -341,6 +408,7 @@
           <select id="memRole">
             <option value="member">Mitglied</option>
             <option value="leader">Registerführer</option>
+            <option value="kapellmeister">Kapellmeister</option>
             <option value="admin">Administrator</option>
           </select>
         </div>
