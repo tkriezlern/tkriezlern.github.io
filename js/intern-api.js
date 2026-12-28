@@ -14,6 +14,7 @@ export const API_CONFIG = {
 export const ROLE_LABELS = {
   member: 'Mitglied',
   leader: 'Registerführer',
+  kapellmeister: 'Kapellmeister',
   admin: 'Administrator',
 };
 
@@ -648,12 +649,12 @@ export function getMemberCloudScope(member) {
   return 'none';
 }
 
-// WhatsApp-Benachrichtigungen sind nur für Schlüsselrollen (Admin, Registerführer, Dirigent, Obfrau, Stabführer) vorgesehen.
+// WhatsApp-Benachrichtigungen sind nur für Schlüsselrollen (Admin, Kapellmeister, Registerführer, Dirigent, Obfrau, Stabführer) vorgesehen.
 export function canReceiveWhatsapp(member) {
   if (!member) return false;
-  if (member.role === 'admin' || member.role === 'leader') return true;
+  if (member.role === 'admin' || member.role === 'kapellmeister' || member.role === 'leader') return true;
   if (Array.isArray(member.registers) && member.registers.some((r) => r.isLeader)) return true;
-  const waTags = new Set(['Dirigent', 'Obfrau', 'Obmann-Stv.', 'Stabführer', 'Registerführer']);
+  const waTags = new Set(['Dirigent', 'Obfrau', 'Obmann-Stv.', 'Stabführer', 'Registerführer', 'Kapellmeister']);
   return Array.isArray(member.tags) && member.tags.some((t) => waTags.has(t));
 }
 
@@ -1266,7 +1267,7 @@ export async function adminSaveMember(member) {
       phone: (member.phone || '').trim(),
       whatsappOptIn: Boolean(member.whatsappOptIn),
       pushEnabled: false,
-      role: ['admin', 'leader', 'member'].includes(member.role) ? member.role : 'member',
+      role: ['admin', 'kapellmeister', 'leader', 'member'].includes(member.role) ? member.role : 'member',
       cloudAccess: Boolean(member.cloudAccess),
       registers: member.registers || [],
       tags: member.tags || [],

@@ -511,7 +511,7 @@ function renderMembersTab() {
               : '<span class="intern-pill intern-pill-muted">Nein</span>';
           const roleBadgeClass = m.role === 'admin'
             ? 'intern-pill-gold'
-            : m.role === 'leader'
+            : (m.role === 'leader' || m.role === 'kapellmeister')
               ? 'intern-pill-green'
               : 'intern-pill-muted';
           return `
@@ -577,7 +577,7 @@ async function refreshAdminView() {
   const denied = document.getElementById('adminDeniedView');
   const app = document.getElementById('adminAppView');
 
-  if (!_me || _me.role !== 'admin') {
+  if (!_me || (_me.role !== 'admin' && _me.role !== 'kapellmeister')) {
     denied.hidden = false;
     app.hidden = true;
     return;
@@ -585,6 +585,14 @@ async function refreshAdminView() {
 
   denied.hidden = true;
   app.hidden = false;
+
+  // Kapellmeister sieht Anwesenheit & Ausfälle für alle Register, aber keine System-/Benutzerverwaltung
+  const isFullAdmin = _me.role === 'admin';
+  document.querySelectorAll('.intern-tabs .intern-tab').forEach((tabBtn) => {
+    if (tabBtn.dataset.tab !== 'absences') {
+      tabBtn.hidden = !isFullAdmin;
+    }
+  });
   document.getElementById('adminUserInfo').innerHTML = `
     <span class="intern-pill intern-pill-gold">Eingeloggt als ${escapeHtml(_me.firstName)} ${escapeHtml(_me.lastName)}</span>
     ${_me.tags.map((t) => `<span class="intern-pill intern-pill-green">${escapeHtml(t)}</span>`).join('')}
